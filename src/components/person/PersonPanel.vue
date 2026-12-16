@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import Button from 'primevue/button'
 import Tag from 'primevue/tag'
+import { RouterLink } from 'vue-router'
 import PersonPortrait from '@/components/person/PersonPortrait.vue'
 import { ALLEGIANCE_BY_ID, PERSON_ROLE_LABEL } from '@/data/allegiances'
 import { PLACE_BY_ID } from '@/data/places'
+import { journeyStops } from '@/utils/journey'
 import { formatLifespan, formatPeriod } from '@/utils/person'
 import type { Person } from '@/types/person'
 
@@ -16,6 +19,7 @@ const emit = defineEmits<{
 }>()
 
 const base = computed(() => PLACE_BY_ID.get(props.person.base))
+const stopCount = computed(() => journeyStops(props.person).length)
 const allegiances = computed(() =>
   props.person.allegiances.map((a) => ({ ...ALLEGIANCE_BY_ID[a.id], period: formatPeriod(a) })),
 )
@@ -53,6 +57,21 @@ const allegiances = computed(() =>
         </dd>
       </template>
     </dl>
+
+    <RouterLink
+      v-if="stopCount >= 2"
+      v-slot="{ navigate }"
+      :to="{ name: 'journey', params: { id: person.id } }"
+      custom
+    >
+      <Button
+        :label="`행적 보기 (${stopCount}곳)`"
+        severity="secondary"
+        size="small"
+        class="mb-4"
+        @click="navigate"
+      />
+    </RouterLink>
 
     <p v-if="person.courtesy" class="mb-2 leading-relaxed">
       자는 {{ person.courtesy.ko }}({{ person.courtesy.hanja }}).

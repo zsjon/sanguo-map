@@ -48,6 +48,8 @@ export interface CampaignStep {
   territory?: Partial<Record<ProvinceId, AllegianceId>>
   people?: string[]
   notes?: NovelHistoryNote[]
+  /** 행적 재생에서 이 단계와 이어지는 전투 기록 */
+  campaignId?: string
 }
 
 export interface Campaign {
@@ -65,5 +67,7 @@ export interface Campaign {
   sides: { faction: AllegianceId; label: string }[]
   /** 당시 물길이 지금과 크게 다를 때 함께 그린다 */
   ancientRivers?: { label: string; coords: LonLat[] }[]
+  /** 인물 행적이면 그 인물 id */
+  journeyOf?: string
   steps: CampaignStep[]
 }

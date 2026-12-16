@@ -34,10 +34,10 @@ const EVENT_LEGEND: { kind: CampaignEventKind; label: string }[] = [
   <div class="flex h-full flex-col overflow-auto">
     <div class="border-b border-surface-700 p-4">
       <RouterLink
-        :to="{ name: 'campaigns' }"
+        :to="campaign.journeyOf ? { name: 'map' } : { name: 'campaigns' }"
         class="mb-2 inline-block text-xs text-surface-400 hover:text-primary"
       >
-        ◀ 전투 목록
+        {{ campaign.journeyOf ? '◀ 지도로' : '◀ 전투 목록' }}
       </RouterLink>
       <div class="text-sm font-bold text-primary">
         {{ campaign.period }} · {{ campaign.chapters }}

@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
 import type { CampaignStep } from '@/types/campaign'
 
-defineProps<{
+const props = defineProps<{
   steps: CampaignStep[]
   stepIndex: number
   progress: number
@@ -24,6 +25,9 @@ const SPEEDS = [
   { label: '1×', value: 1 },
   { label: '2×', value: 2 },
 ]
+
+// 행적처럼 단계가 많으면 점을 작게 그려 한 줄에 담는다
+const dense = computed(() => props.steps.length > 12)
 </script>
 
 <template>
@@ -54,22 +58,27 @@ const SPEEDS = [
     </div>
 
     <ol class="flex min-w-48 flex-1 items-center">
-      <li v-for="(s, i) in steps" :key="i" class="flex flex-1 items-center last:flex-none">
+      <li v-for="(s, i) in steps" :key="i" class="flex min-w-0 flex-1 items-center last:flex-none">
         <button
           type="button"
-          class="relative size-4 shrink-0 cursor-pointer rounded-full border-2"
-          :class="
+          class="relative shrink-0 cursor-pointer rounded-full"
+          :class="[
+            dense ? 'size-2.5 border' : 'size-4 border-2',
             i < stepIndex
               ? 'border-primary bg-primary'
               : i === stepIndex
                 ? 'border-primary bg-surface-900 ring-4 ring-primary/30'
-                : 'border-surface-500 bg-surface-900'
-          "
+                : 'border-surface-500 bg-surface-900',
+          ]"
           :aria-label="`${i + 1}단계 ${s.title}`"
           :title="`${s.date} · ${s.title}`"
           @click="emit('goTo', i)"
         />
-        <div v-if="i < steps.length - 1" class="mx-1 h-0.5 flex-1 bg-surface-600">
+        <div
+          v-if="i < steps.length - 1"
+          class="h-0.5 min-w-0 flex-1 bg-surface-600"
+          :class="dense ? 'mx-px' : 'mx-1'"
+        >
           <div
             class="h-full bg-primary"
             :style="{

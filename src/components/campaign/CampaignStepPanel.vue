@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import PersonPortrait from '@/components/person/PersonPortrait.vue'
+import { CAMPAIGN_BY_ID } from '@/data/campaigns'
 import { PERSON_BY_ID } from '@/data/people'
 import type { Campaign, CampaignStep } from '@/types/campaign'
 import type { Person } from '@/types/person'
@@ -15,6 +17,9 @@ const emit = defineEmits<{
   selectPerson: [id: string]
 }>()
 
+const linkedCampaign = computed(() =>
+  props.step.campaignId ? CAMPAIGN_BY_ID.get(props.step.campaignId) : undefined,
+)
 const people = computed(() =>
   (props.step.people ?? []).map((id) => PERSON_BY_ID.get(id)).filter((p): p is Person => !!p),
 )
@@ -32,6 +37,14 @@ const people = computed(() =>
     <div v-if="step.chapter" class="mt-1 text-sm text-surface-400">{{ step.chapter }}</div>
 
     <p class="mt-4 leading-relaxed">{{ step.summary }}</p>
+    <RouterLink
+      v-if="linkedCampaign"
+      :to="{ name: 'campaign', params: { id: linkedCampaign.id } }"
+      class="mt-3 inline-block rounded-lg border border-surface-700 px-3 py-2 text-sm hover:bg-surface-800"
+    >
+      <span class="text-surface-400">전투 기록</span>
+      <span class="ml-1 font-bold">{{ linkedCampaign.ko }} ▶</span>
+    </RouterLink>
 
     <template v-if="people.length">
       <h3 class="mt-5 mb-2 text-sm font-bold text-surface-400">등장 인물</h3>

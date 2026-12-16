@@ -1,6 +1,8 @@
 import { computed, onMounted, watch, type Ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { CAMPAIGN_BY_ID } from '@/data/campaigns'
+import { PERSON_BY_ID } from '@/data/people'
+import { buildJourney } from '@/utils/journey'
 import { useCampaignOverlay } from '@/composables/campaign/useCampaignOverlay'
 import { useCampaignPlayer } from '@/composables/campaign/useCampaignPlayer'
 import type { ViewState } from '@/composables/map/useMapLabels'
@@ -18,9 +20,15 @@ export function useCampaignMode(canvas: Ref<CanvasHandle | null>) {
   const route = useRoute()
   const router = useRouter()
 
-  const campaign = computed(() =>
-    route.name === 'campaign' ? CAMPAIGN_BY_ID.get(String(route.params.id)) : undefined,
-  )
+  const campaign = computed(() => {
+    const id = String(route.params.id)
+    if (route.name === 'campaign') return CAMPAIGN_BY_ID.get(id)
+    if (route.name === 'journey') {
+      const person = PERSON_BY_ID.get(id)
+      return person && buildJourney(person)
+    }
+    return undefined
+  })
   const startStep = () => Math.max(0, Number(route.query.step ?? 1) - 1) || 0
   const player = useCampaignPlayer(campaign, startStep)
 
