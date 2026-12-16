@@ -9,6 +9,11 @@ const router = createRouter({
       component: () => import('@/views/MapView.vue'),
     },
     {
+      path: '/campaign',
+      name: 'campaigns',
+      component: () => import('@/views/MapView.vue'),
+    },
+    {
       path: '/campaign/:id',
       name: 'campaign',
       component: () => import('@/views/MapView.vue'),

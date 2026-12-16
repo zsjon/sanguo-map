@@ -5,6 +5,9 @@ export const GUANDU: Campaign = {
   ko: '관도대전',
   hanja: '官渡之戰',
   period: '199 ~ 207년',
+  year: 200,
+  chapters: '연의 24~33회',
+  place: 'guandu',
   summary:
     '하북 4주를 손에 넣은 원소가 대군을 이끌고 남하하고, 헌제를 끼고 있던 조조가 관도에서 이를 막아 낸 싸움. 오소의 군량을 불태운 한 번의 기습으로 승부가 갈렸고, 조조는 이후 하북 전체를 차지해 북방의 패자가 되었다.',
   sides: [

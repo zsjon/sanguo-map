@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
 import ToggleButton from 'primevue/togglebutton'
@@ -16,6 +17,7 @@ const emit = defineEmits<{
 }>()
 
 const route = useRoute()
+const isMap = computed(() => route.name === 'map')
 
 const MODE_OPTIONS: { label: string; value: MapMode }[] = [
   { label: '후한 13주', value: 'han' },
@@ -35,20 +37,25 @@ const MODE_OPTIONS: { label: string; value: MapMode }[] = [
     </h1>
     <div class="flex w-full flex-wrap items-center gap-2 md:ml-auto md:w-auto">
       <RouterLink
+        v-if="route.name === 'campaign'"
         v-slot="{ navigate }"
-        :to="
-          route.name === 'campaign'
-            ? { name: 'map' }
-            : { name: 'campaign', params: { id: 'guandu' } }
-        "
+        :to="{ name: 'campaigns' }"
+        custom
+      >
+        <Button label="◀ 전투 목록" @click="navigate" />
+      </RouterLink>
+      <RouterLink
+        v-slot="{ navigate }"
+        :to="isMap ? { name: 'campaigns' } : { name: 'map' }"
         custom
       >
         <Button
-          :label="route.name === 'campaign' ? '지도로 돌아가기' : '전역 재생'"
+          :label="isMap ? '전투 기록' : '지도로 돌아가기'"
+          :severity="isMap ? undefined : 'secondary'"
           @click="navigate"
         />
       </RouterLink>
-      <template v-if="route.name !== 'campaign'">
+      <template v-if="isMap">
         <SelectButton
           v-model="mode"
           :options="MODE_OPTIONS"

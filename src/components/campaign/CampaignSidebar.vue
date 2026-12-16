@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import { ALLEGIANCE_BY_ID } from '@/data/allegiances'
 import { EVENT_GLYPH } from '@/composables/campaign/useCampaignOverlay'
 import type { Campaign, CampaignEventKind } from '@/types/campaign'
@@ -32,7 +33,15 @@ const EVENT_LEGEND: { kind: CampaignEventKind; label: string }[] = [
 <template>
   <div class="flex h-full flex-col overflow-auto">
     <div class="border-b border-surface-700 p-4">
-      <div class="text-sm font-bold text-primary">{{ campaign.period }}</div>
+      <RouterLink
+        :to="{ name: 'campaigns' }"
+        class="mb-2 inline-block text-xs text-surface-400 hover:text-primary"
+      >
+        ◀ 전투 목록
+      </RouterLink>
+      <div class="text-sm font-bold text-primary">
+        {{ campaign.period }} · {{ campaign.chapters }}
+      </div>
       <h2 class="font-serif text-2xl font-black">
         {{ campaign.ko }}
         <span class="text-base font-medium text-surface-400">{{ campaign.hanja }}</span>

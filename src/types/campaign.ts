@@ -55,6 +55,12 @@ export interface Campaign {
   ko: string
   hanja: string
   period: string
+  /** 목록 정렬용 시작 연도 */
+  year: number
+  /** 연의 회차 */
+  chapters: string
+  /** 목록과 지도에 표시할 대표 지명 */
+  place: string
   summary: string
   sides: { faction: AllegianceId; label: string }[]
   /** 당시 물길이 지금과 크게 다를 때 함께 그린다 */
