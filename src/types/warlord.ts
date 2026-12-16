@@ -1,7 +1,8 @@
 import type { LonLat, Point } from '@/types/map'
 import type { AllegianceId } from '@/types/person'
 
-export type WarlordYear = 191 | 194 | 197 | 199 | 207
+/** 세력도가 있는 시점 (geo_data.py 의 WARLORD_YEARS) */
+export type WarlordYear = number
 
 export interface WarlordRuler {
   faction: AllegianceId
@@ -23,6 +24,6 @@ export interface WarlordSnapshot {
 
 /** scripts/geo/build_geo.py 가 만든 시점별 영역 (투영 좌표 path)과 라벨 위치 */
 export type WarlordGeo = Record<
-  WarlordYear,
+  string,
   { areas: Partial<Record<AllegianceId, string>>; labels: Partial<Record<AllegianceId, Point>> }
 >

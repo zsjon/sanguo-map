@@ -84,7 +84,8 @@ SEEDS = [
 
 
 # 군웅할거 시점별 세력. 각 군 치소 시드의 주인을 연도별로 정한다.
-WARLORD_YEARS = [191, 194, 197, 199, 207]
+# 군웅할거 모드는 앞의 다섯 시점만, 연표 모드는 전부 쓴다
+WARLORD_YEARS = [184, 189, 191, 194, 197, 199, 207, 209, 214, 219, 222, 238, 263, 265, 280]
 
 
 def _near(lon, lat, x, y, d=0.3):
@@ -111,12 +112,70 @@ JIUJIANG_LUJIANG = [(116.78, 32.57), (117.27, 31.86), (117.00, 31.10)]
 HUAI_NORTH = [(116.78, 32.57), (117.27, 31.86)]
 YUZHANG = [(115.90, 28.68), (116.67, 29.00), (115.00, 27.10), (114.93, 25.85)]
 XU_LIUBEI_199 = [(117.95, 34.13), (117.18, 34.26), (118.35, 34.60), (118.90, 33.60)]
+JING_NORTH = NANYANG + [(112.14, 32.02), (113.50, 31.60)]
+JIANGLING, YIDU, JIANGXIA = (112.19, 30.35), (111.30, 30.70), (114.80, 30.85)
+# 215년 상수 경계로 손권이 가져간 형주 동부 (장사·계양·강하)
+JING_EAST_215 = [(112.98, 28.20), (113.02, 25.78), (113.60, 27.00), JIANGXIA]
+SHANGYONG = [(110.23, 32.23), (110.73, 32.05), (109.00, 32.70)]
+F222 = {"wei": "wei", "shu": "shu", "wu": "wu", "gs": "liaodong", "none": "none"}
 
 
 def warlord(year, lon, lat, prov, f222):
     """해당 연도에 이 군을 차지한 세력. 'han'은 조정이 임명한 지방관이 버틴 곳, 'none'은 주인 없는 땅."""
     if prov == "out":
         return None
+    if prov == "bing" and f222 == "none":
+        return "none"
+    pt = (lon, lat)
+
+    # 삼국 정립 이후는 222년 세력권을 바탕으로 바꾼다
+    if year >= 222:
+        owner = F222[f222]
+        if year >= 238 and owner == "liaodong":
+            owner = "wei"
+        if year >= 263 and owner == "shu":
+            owner = "wei"
+        if year >= 265 and owner == "wei":
+            owner = "jin"
+        if year >= 280 and owner == "wu":
+            owner = "jin"
+        return owner
+    if year == 184:
+        return "han"
+    if year == 189:
+        if prov == "sili":
+            return "dongzhuo"
+        if prov == "liang":
+            return "xiliang"
+        if prov == "yi":
+            return "liuzhang"
+        return "liaodong" if f222 == "gs" else "han"
+    if year in (209, 214, 219):
+        if f222 == "gs":
+            return "liaodong"
+        if prov == "yi":
+            if _any(*pt, HANZHONG):
+                if year == 219:
+                    return "shu"
+                return "zhanglu"
+            return "liuzhang" if year == 209 else "shu"
+        if prov == "liang":
+            return "xiliang" if year == 209 else "wei"
+        if prov == "jiao":
+            return "han" if year == 209 else "wu"
+        if prov == "yang":
+            return "wei" if _any(*pt, HUAI_NORTH) else "wu"
+        if prov == "jing":
+            if _any(*pt, JING_NORTH):
+                return "wei"
+            if year == 209:
+                if _near(*pt, *JIANGLING) or _near(*pt, *YIDU):
+                    return "wu"
+                return "shu"
+            if year == 214:
+                return "wu" if _near(*pt, *JIANGXIA) else "shu"
+            return "wu" if _any(*pt, JING_EAST_215) else "shu"
+        return "wei"
     if f222 == "gs":
         return "liaodong"
     if prov == "liang":
@@ -125,10 +184,6 @@ def warlord(year, lon, lat, prov, f222):
         return "han"
     if prov == "yi":
         return "zhanglu" if _any(lon, lat, HANZHONG) else "liuzhang"
-    if prov == "bing" and f222 == "none":
-        return "none"
-    pt = (lon, lat)
-
     if year == 191:
         if prov == "sili":
             if _near(*pt, *LUOYANG):

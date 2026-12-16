@@ -1,6 +1,7 @@
 import type { AllegianceId } from '@/types/person'
 import type { WarlordSnapshot, WarlordYear } from '@/types/warlord'
 
+/** 군웅할거 모드의 연도 버튼 */
 export const WARLORD_YEARS: WarlordYear[] = [191, 194, 197, 199, 207]
 
 /** 이웃 세력끼리 구분되도록 이 모드에서만 쓰는 색 */
@@ -21,11 +22,79 @@ export const WARLORD_COLOR: Partial<Record<AllegianceId, string>> = {
   wei: '#3d6fae',
   shu: '#3c8a57',
   wu: '#b9413a',
+  jin: '#5b5f8f',
   liaodong: '#8c7b58',
   none: '#8a8a8a',
 }
 
 export const WARLORD_SNAPSHOTS: WarlordSnapshot[] = [
+  {
+    year: 184,
+    title: '황건적의 난',
+    summary:
+      '"푸른 하늘은 이미 죽었으니 누런 하늘이 일어나리라." 장각이 이끄는 태평도 신도 수십만이 머리에 누런 두건을 두르고 여덟 주에서 한꺼번에 일어났다. 조정은 황보숭·주준·노식을 보내 진압했고, 이 싸움에서 유비·조조·손견이 처음 이름을 알렸다.',
+    rulers: [
+      {
+        faction: 'han',
+        name: '후한',
+        person: 'ling-di',
+        capital: 'luoyang',
+        labelAt: [112.5, 33.2],
+        note: '영제가 다스리던 한 조정. 환관의 전횡으로 나라가 기울고 있었다.',
+      },
+      {
+        faction: 'huangjin',
+        name: '황건적',
+        person: 'zhang-jiao',
+        capital: 'guangzong',
+        labelAt: [115.3, 37.3],
+        note: '기주 광종을 근거로 여덟 주에서 들고일어났다.',
+      },
+    ],
+  },
+  {
+    year: 189,
+    title: '동탁의 낙양 장악',
+    summary:
+      '영제가 죽자 하진이 환관을 치려다 오히려 살해되었고, 원소가 궁에 쳐들어가 환관을 몰살했다. 혼란 속에 서량의 동탁이 낙양에 들어와 소제를 폐하고 헌제를 세웠다. 지방에서는 유언이 익주에, 공손도가 요동에 자리 잡았다.',
+    rulers: [
+      {
+        faction: 'dongzhuo',
+        name: '동탁',
+        person: 'dong-zhuo',
+        capital: 'luoyang',
+        note: '헌제를 세우고 상국이 되어 조정을 휘둘렀다.',
+      },
+      {
+        faction: 'han',
+        name: '후한 지방관',
+        labelAt: [114.0, 33.0],
+        note: '아직 조정이 임명한 자사·태수들이 각 주를 다스렸다.',
+      },
+      {
+        faction: 'xiliang',
+        name: '한수·마등',
+        person: 'han-sui',
+        capital: 'wuwei',
+        labelAt: [103.6, 36.4],
+        note: '184년부터 서량에서 반란을 이어 갔다.',
+      },
+      {
+        faction: 'liuzhang',
+        name: '유언',
+        person: 'liu-yan',
+        capital: 'chengdu',
+        note: '스스로 청해 익주목이 되어 촉에 들어갔다.',
+      },
+      {
+        faction: 'liaodong',
+        name: '공손도',
+        person: 'gongsun-du',
+        capital: 'xiangping',
+        note: '요동태수가 되어 독자 세력을 쌓았다.',
+      },
+    ],
+  },
   {
     year: 191,
     title: '반동탁 연합의 해산',
@@ -435,8 +504,282 @@ export const WARLORD_SNAPSHOTS: WarlordSnapshot[] = [
       },
     ],
   },
+  {
+    year: 209,
+    title: '적벽 이후',
+    summary:
+      '적벽에서 진 조조는 북쪽으로 물러났다. 주유는 1년 넘게 싸워 강릉을 얻었고, 유비는 형남 4군을 차지해 처음으로 자기 땅을 가졌다. 손권은 누이를 유비에게 시집보내 동맹을 다졌다.',
+    rulers: [
+      {
+        faction: 'wei',
+        name: '조조',
+        person: 'cao-cao',
+        capital: 'ye',
+        note: '북방을 지키며 합비에서 손권을 막았다.',
+      },
+      {
+        faction: 'wu',
+        name: '손권',
+        person: 'sun-quan',
+        capital: 'dantu',
+        note: '경구에 머물며 주유를 시켜 강릉을 차지했다.',
+      },
+      {
+        faction: 'shu',
+        name: '유비',
+        person: 'liu-bei',
+        capital: 'gongan',
+        note: '무릉·장사·계양·영릉을 평정하고 공안에 자리 잡았다.',
+      },
+      {
+        faction: 'liuzhang',
+        name: '유장',
+        person: 'liu-zhang',
+        capital: 'chengdu',
+        note: '장로와 조조를 두려워했다.',
+      },
+      {
+        faction: 'zhanglu',
+        name: '장로',
+        person: 'zhang-lu',
+        capital: 'hanzhong',
+        note: '한중을 다스렸다.',
+      },
+      {
+        faction: 'xiliang',
+        name: '마초·한수',
+        person: 'ma-chao',
+        capital: 'wuwei',
+        labelAt: [103.6, 36.4],
+        note: '관중의 군벌들이 조조의 서진을 경계했다.',
+      },
+      {
+        faction: 'han',
+        name: '사섭',
+        person: 'shi-xie',
+        capital: 'jiaozhi',
+        labelAt: [108.6, 23.0],
+        note: '교주를 사실상 독립해 다스렸다.',
+      },
+      {
+        faction: 'liaodong',
+        name: '공손강',
+        person: 'gongsun-kang',
+        capital: 'xiangping',
+        note: '요동을 다스렸다.',
+      },
+    ],
+  },
+  {
+    year: 214,
+    title: '유비의 익주 차지',
+    summary:
+      '유비는 유장의 초청으로 익주에 들어갔다가 등을 돌려 낙성과 성도를 차례로 손에 넣었다. 조조는 동관에서 마초를 꺾고 하후연을 보내 양주(涼州)까지 평정했다. 손권은 건업으로 근거지를 옮겼다.',
+    rulers: [
+      {
+        faction: 'wei',
+        name: '조조',
+        person: 'cao-cao',
+        capital: 'ye',
+        note: '위공에 올라 업에 위나라의 기틀을 세웠다.',
+      },
+      {
+        faction: 'shu',
+        name: '유비',
+        person: 'liu-bei',
+        capital: 'chengdu',
+        note: '형주와 익주를 아울러 천하삼분의 꿈에 다가섰다.',
+      },
+      {
+        faction: 'wu',
+        name: '손권',
+        person: 'sun-quan',
+        capital: 'jianye',
+        note: '말릉을 건업으로 고쳐 부르고 근거지로 삼았다.',
+      },
+      {
+        faction: 'zhanglu',
+        name: '장로',
+        person: 'zhang-lu',
+        capital: 'hanzhong',
+        note: '마초를 받아들였다가 떠나보냈다.',
+      },
+      {
+        faction: 'liaodong',
+        name: '공손강',
+        person: 'gongsun-kang',
+        capital: 'xiangping',
+        note: '요동을 다스렸다.',
+      },
+    ],
+  },
+  {
+    year: 219,
+    title: '한중왕과 관우의 북벌',
+    summary:
+      '유비는 정군산에서 하후연을 베고 한중을 빼앗아 한중왕에 올랐다. 형주의 관우는 북쪽으로 나아가 번성을 에워싸고 우금의 7군을 수장시켜 천하를 뒤흔들었다. 그러나 그 뒤에서 손권의 여몽이 강을 건널 채비를 하고 있었다.',
+    rulers: [
+      {
+        faction: 'wei',
+        name: '조조',
+        person: 'cao-cao',
+        capital: 'ye',
+        note: '위왕으로서 번성에 구원군을 보냈다.',
+      },
+      {
+        faction: 'shu',
+        name: '유비',
+        person: 'liu-bei',
+        capital: 'chengdu',
+        note: '한중을 차지하고 한중왕에 올랐다.',
+      },
+      {
+        faction: 'wu',
+        name: '손권',
+        person: 'sun-quan',
+        capital: 'jianye',
+        note: '겉으로는 조조에게 화친을 청하며 형주를 노렸다.',
+      },
+      {
+        faction: 'liaodong',
+        name: '공손강',
+        person: 'gongsun-kang',
+        capital: 'xiangping',
+        note: '요동을 다스렸다.',
+      },
+    ],
+  },
+  {
+    year: 222,
+    title: '삼국 정립',
+    summary:
+      '조비가 헌제에게서 제위를 넘겨받아 위를 세우자, 유비는 성도에서 한의 황제를, 손권은 오왕을 칭했다. 유비는 관우의 원수를 갚으러 동쪽으로 나섰다가 이릉에서 육손에게 크게 졌다. 이로써 천하는 셋으로 굳어졌다.',
+    rulers: [
+      {
+        faction: 'wei',
+        name: '위',
+        person: 'cao-pi',
+        capital: 'luoyang',
+        note: '조비가 한을 이어 낙양에 도읍했다.',
+      },
+      {
+        faction: 'shu',
+        name: '촉한',
+        person: 'liu-bei',
+        capital: 'chengdu',
+        note: '유비가 한의 정통을 내세워 황제에 올랐다.',
+      },
+      {
+        faction: 'wu',
+        name: '오',
+        person: 'sun-quan',
+        capital: 'wuchang',
+        note: '손권이 무창에서 이릉의 승리를 거두었다.',
+      },
+      {
+        faction: 'liaodong',
+        name: '공손씨',
+        capital: 'xiangping',
+        note: '공손공이 요동을 다스렸다.',
+      },
+    ],
+  },
+  {
+    year: 238,
+    title: '제갈량 이후',
+    summary:
+      '제갈량이 오장원에서 죽은 뒤 촉은 수비로 돌아섰다. 위의 사마의는 요동의 공손연을 멸하고 북쪽을 안정시켰으며, 오에서는 황제에 오른 손권이 건업을 다스렸다.',
+    rulers: [
+      {
+        faction: 'wei',
+        name: '위',
+        person: 'cao-rui',
+        capital: 'luoyang',
+        note: '조예가 궁궐 공사에 힘을 쏟는 사이 사마의의 힘이 커졌다.',
+      },
+      {
+        faction: 'shu',
+        name: '촉한',
+        person: 'liu-shan',
+        capital: 'chengdu',
+        note: '장완·비의가 제갈량의 뒤를 이어 나라를 지켰다.',
+      },
+      {
+        faction: 'wu',
+        name: '오',
+        person: 'sun-quan',
+        capital: 'jianye',
+        note: '손권이 황제로서 건업을 다스렸다.',
+      },
+    ],
+  },
+  {
+    year: 263,
+    title: '촉한의 멸망',
+    summary:
+      '사마소가 보낸 종회와 등애가 촉을 쳤다. 강유가 검각을 지키는 사이 등애가 음평의 샛길로 돌아 성도 앞에 나타났고, 유선은 항복했다. 유비가 세운 나라는 43년 만에 사라졌다.',
+    rulers: [
+      {
+        faction: 'wei',
+        name: '위 (사마씨)',
+        person: 'sima-zhao',
+        capital: 'luoyang',
+        note: '황제 조환은 허수아비였고, 실권은 사마소가 쥐었다.',
+      },
+      {
+        faction: 'wu',
+        name: '오',
+        person: 'sun-xiu',
+        capital: 'jianye',
+        note: '손휴가 다스렸으나 촉을 구하지 못했다.',
+      },
+    ],
+  },
+  {
+    year: 265,
+    title: '진(晉)의 건국',
+    summary:
+      '사마소가 죽자 아들 사마염이 위의 황제 조환에게서 제위를 넘겨받아 진을 세웠다. 이제 남은 것은 강동의 오뿐이었고, 오의 손호는 폭정으로 민심을 잃어 갔다.',
+    rulers: [
+      {
+        faction: 'jin',
+        name: '진',
+        person: 'sima-yan',
+        capital: 'luoyang',
+        note: '사마염이 위를 이어 낙양에 도읍했다.',
+      },
+      {
+        faction: 'wu',
+        name: '오',
+        person: 'sun-hao',
+        capital: 'jianye',
+        note: '손호가 즉위해 사치와 폭정을 일삼았다.',
+      },
+    ],
+  },
+  {
+    year: 280,
+    title: '천하통일',
+    summary:
+      '진의 대군이 여섯 길로 오를 쳤고, 익주에서 내려온 왕준의 함대가 건업에 이르자 손호가 항복했다. 황건적의 난으로부터 거의 백 년 만에 천하가 다시 하나가 되었다. "나뉜 지 오래면 반드시 합치고, 합친 지 오래면 반드시 나뉜다."',
+    rulers: [
+      {
+        faction: 'jin',
+        name: '진',
+        person: 'sima-yan',
+        capital: 'luoyang',
+        note: '사마염이 삼국을 통일했다.',
+      },
+    ],
+  },
 ]
 
-export const WARLORD_SNAPSHOT_BY_YEAR = Object.fromEntries(
-  WARLORD_SNAPSHOTS.map((s) => [s.year, s]),
-) as Record<WarlordYear, WarlordSnapshot>
+/** 세력도가 있는 모든 시점 (연표 모드) */
+export const ERA_YEARS = WARLORD_SNAPSHOTS.map((s) => s.year)
+
+/** 그 해에 해당하는 가장 최근 세력도 시점 */
+export const eraYearAt = (year: number) =>
+  ERA_YEARS.reduce((acc, y) => (y <= year ? y : acc), ERA_YEARS[0]!)
+
+export const snapshotAt = (year: number): WarlordSnapshot =>
+  WARLORD_SNAPSHOTS.find((s) => s.year === eraYearAt(year)) ?? WARLORD_SNAPSHOTS[0]!

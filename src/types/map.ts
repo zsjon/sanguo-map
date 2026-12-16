@@ -17,7 +17,7 @@ export type FactionId = 'wei' | 'shu' | 'wu' | 'gs'
 
 export type PlaceKind = 'capital' | 'city' | 'battle'
 
-export type MapMode = 'han' | 'threeKingdoms' | 'warlords'
+export type MapMode = 'han' | 'threeKingdoms' | 'warlords' | 'timeline'
 
 export type LonLat = [lon: number, lat: number]
 export type Point = [x: number, y: number]

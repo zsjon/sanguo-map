@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import Dialog from 'primevue/dialog'
 import Drawer from 'primevue/drawer'
 import CampaignCatalog from '@/components/campaign/CampaignCatalog.vue'
@@ -11,6 +11,10 @@ import CampaignStepPanel from '@/components/campaign/CampaignStepPanel.vue'
 import CampaignTimeline from '@/components/campaign/CampaignTimeline.vue'
 import CampaignUnderlay from '@/components/campaign/CampaignUnderlay.vue'
 import DetailPanel from '@/components/map/DetailPanel.vue'
+import TimelineBar from '@/components/map/TimelineBar.vue'
+import TimelineMarkers from '@/components/map/TimelineMarkers.vue'
+import TimelinePanel from '@/components/map/TimelinePanel.vue'
+import { useTimeline } from '@/composables/map/useTimeline'
 import MapCanvas from '@/components/map/MapCanvas.vue'
 import MapToolbar from '@/components/map/MapToolbar.vue'
 import PersonList from '@/components/person/PersonList.vue'
@@ -24,6 +28,7 @@ const {
   visibleKinds,
   showPeople,
   warlordYear,
+  timelineYear,
   isWarlordSelection,
   selectedWarlord,
   selectWarlord,
@@ -36,6 +41,7 @@ const {
 } = useMapState()
 
 const route = useRoute()
+const router = useRouter()
 const canvas = ref<InstanceType<typeof MapCanvas> | null>(null)
 const peopleDrawer = ref(false)
 
@@ -58,6 +64,13 @@ const {
   togglePlay,
   pause,
 } = useCampaignMode(canvas)
+
+const isTimeline = computed(() => !campaign.value && mode.value === 'timeline')
+const timeline = useTimeline(timelineYear)
+const openCampaign = (id: string) => {
+  timeline.stop()
+  router.push({ name: 'campaign', params: { id } })
+}
 
 const pickPlace = (id: string) => {
   selectPlace(id)
@@ -114,11 +127,13 @@ const focusPlaceFromModal = (id: string) => {
         :selected-person-id="campaign ? null : selectedPersonId"
         :visible-kinds="visibleKinds"
         :show-people="showPeople && !campaign"
-        :warlord-year="warlordYear"
+        :warlord-year="isTimeline ? timeline.eraYear.value : warlordYear"
         :selected-warlord="selectedWarlord"
+        :people-year="isTimeline ? timelineYear : null"
         @select-place="selectPlace"
         @select-person="selectPerson"
         @select-warlord="selectWarlord"
+        @open-campaign="openCampaign"
       >
         <template v-if="campaign" #underlay>
           <CampaignUnderlay :territory="territory" :ancient-rivers="ancientRivers" />
@@ -128,6 +143,9 @@ const focusPlaceFromModal = (id: string) => {
         </template>
         <template v-if="campaign" #top>
           <CampaignEvents :events="events" />
+        </template>
+        <template v-else-if="isTimeline" #top="{ view }">
+          <TimelineMarkers :view="view" :campaigns="timeline.campaigns.value" />
         </template>
         <CampaignTimeline
           v-if="campaign"
@@ -141,6 +159,14 @@ const focusPlaceFromModal = (id: string) => {
           @next="next"
           @toggle-play="togglePlay"
         />
+        <TimelineBar
+          v-else-if="isTimeline"
+          v-model:year="timelineYear"
+          :playing="timeline.playing.value"
+          :era-title="timeline.snapshot.value.title"
+          @toggle-play="timeline.togglePlay"
+          @step="timeline.step"
+        />
       </MapCanvas>
       <CampaignStepPanel
         v-if="campaign && step"
@@ -150,11 +176,25 @@ const focusPlaceFromModal = (id: string) => {
         @select-person="openPersonModal"
       />
       <CampaignCatalog v-else-if="route.name === 'campaigns'" />
+      <TimelinePanel
+        v-else-if="isTimeline && isWarlordSelection && !selectedWarlord"
+        :year="timelineYear"
+        :era-year="timeline.eraYear.value"
+        :snapshot="timeline.snapshot.value"
+        :campaigns="timeline.campaigns.value"
+        :deaths="timeline.deaths.value"
+        @select-warlord="selectWarlord"
+        @select-person="pickPerson"
+      />
       <DetailPanel
         v-else
         :place="selectedPlace"
         :person="selectedPerson"
-        :warlord="isWarlordSelection ? { year: warlordYear, faction: selectedWarlord } : undefined"
+        :warlord="
+          isWarlordSelection
+            ? { year: isTimeline ? timeline.eraYear.value : warlordYear, faction: selectedWarlord }
+            : undefined
+        "
         @select-place="pickPlace"
         @select-person="pickPerson"
         @select-warlord="selectWarlord"

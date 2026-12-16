@@ -8,7 +8,7 @@ export function useWarlordGeo(mode: Ref<MapMode>) {
   watch(
     mode,
     async (m) => {
-      if (m !== 'warlords' || geo.value) return
+      if ((m !== 'warlords' && m !== 'timeline') || geo.value) return
       geo.value = (await import('@/data/warlords-geo.json')).default as unknown as WarlordGeo
     },
     { immediate: true },

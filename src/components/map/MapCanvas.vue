@@ -7,7 +7,7 @@ import { PLACE_BY_ID } from '@/data/places'
 import { FACTIONS_222, PROVINCES } from '@/data/regions'
 import { useMapLabels } from '@/composables/map/useMapLabels'
 import { useWarlordGeo } from '@/composables/map/useWarlordGeo'
-import { WARLORD_COLOR, WARLORD_SNAPSHOT_BY_YEAR } from '@/data/warlords'
+import { WARLORD_COLOR, snapshotAt } from '@/data/warlords'
 import { usePanZoom } from '@/composables/map/usePanZoom'
 import { usePeoplePins } from '@/composables/map/usePeoplePins'
 import type { MapMode, PlaceKind } from '@/types/map'
@@ -22,12 +22,15 @@ const props = defineProps<{
   showPeople: boolean
   warlordYear?: WarlordYear
   selectedWarlord?: AllegianceId | null
+  /** 연표 모드의 연도 */
+  peopleYear?: number | null
 }>()
 
 const emit = defineEmits<{
   selectPlace: [id: string]
   selectPerson: [id: string]
   selectWarlord: [id: AllegianceId]
+  openCampaign: [id: string]
 }>()
 
 const svgRef = ref<SVGSVGElement | null>(null)
@@ -53,11 +56,12 @@ const { personPins, clusters } = usePeoplePins(
   pz.baseK,
   toRef(props, 'showPeople'),
   toRef(props, 'selectedPersonId'),
+  computed(() => props.peopleYear ?? null),
 )
 
 const warlordGeo = useWarlordGeo(toRef(props, 'mode'))
 const warlordYearGeo = computed(() =>
-  props.mode === 'warlords' && props.warlordYear
+  (props.mode === 'warlords' || props.mode === 'timeline') && props.warlordYear
     ? warlordGeo.value?.[props.warlordYear]
     : undefined,
 )
@@ -73,7 +77,7 @@ const warlordLabels = computed(() => {
   if (!yearGeo || !props.warlordYear) return []
   const r = pz.view.k / pz.baseK.value
   const size = Math.min(30, (14 + r * 5) * fontScale.value)
-  return WARLORD_SNAPSHOT_BY_YEAR[props.warlordYear].rulers.flatMap((ruler) => {
+  return snapshotAt(props.warlordYear).rulers.flatMap((ruler) => {
     const at = ruler.labelAt ? project(ruler.labelAt) : yearGeo.labels[ruler.faction]
     if (!at) return []
     return [
@@ -105,7 +109,7 @@ let pressed: DOMStringMap | undefined
 
 const onPointerDown = (e: PointerEvent) => {
   pressed = (e.target as Element).closest<SVGElement>(
-    '[data-place],[data-person],[data-cluster],[data-warlord]',
+    '[data-place],[data-person],[data-cluster],[data-warlord],[data-campaign]',
   )?.dataset
   pz.onPointerDown(e)
 }
@@ -116,6 +120,7 @@ const onPointerUp = (e: PointerEvent) => {
     if (pressed.person) emit('selectPerson', pressed.person)
     else if (pressed.cluster) focusPlace(pressed.cluster, 2.4)
     else if (pressed.place) emit('selectPlace', pressed.place)
+    else if (pressed.campaign) emit('openCampaign', pressed.campaign)
     else if (pressed.warlord) emit('selectWarlord', pressed.warlord as AllegianceId)
   }
   pressed = undefined
@@ -160,7 +165,7 @@ defineExpose({ focusPlace, focusPerson, fitBounds: pz.fitBounds, view: pz.view }
         <g v-if="mode === 'han'">
           <path v-for="p in PROVINCES" :key="p.id" :d="GEO.provinces[p.id]" :fill="p.color" />
         </g>
-        <g v-else-if="mode === 'warlords'">
+        <g v-else-if="mode === 'warlords' || mode === 'timeline'">
           <path :d="GEO.han" fill="#cdbd94" />
           <path
             v-for="a in warlordAreas"
@@ -345,7 +350,7 @@ defineExpose({ focusPlace, focusPerson, fitBounds: pz.fitBounds, view: pz.view }
           </text>
         </g>
       </g>
-      <slot name="top" />
+      <slot name="top" :view="pz.view" />
     </svg>
 
     <slot />

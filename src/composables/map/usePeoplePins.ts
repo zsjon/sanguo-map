@@ -3,6 +3,7 @@ import { project } from '@/data/geo'
 import { PEOPLE } from '@/data/people'
 import { PLACE_BY_ID } from '@/data/places'
 import { ALLEGIANCE_BY_ID } from '@/data/allegiances'
+import { getAllegianceAt, isAliveIn } from '@/utils/person'
 import type { Person } from '@/types/person'
 import type { ViewState } from '@/composables/map/useMapLabels'
 
@@ -48,6 +49,8 @@ export function usePeoplePins(
   fitK: Ref<number>,
   show: Ref<boolean>,
   selectedPersonId: Ref<string | null>,
+  /** 연표 모드에서는 그 해에 살아 있는 인물만 그 해 소속 색으로 보여준다 */
+  year?: Ref<number | null>,
 ) {
   const layout = computed(() => {
     const pins: PersonPin[] = []
@@ -60,7 +63,11 @@ export function usePeoplePins(
     const perRow = listed ? 1 : 6
     const gap = listed ? 17 : GAP
 
-    for (const g of GROUPS) {
+    const yr = year?.value ?? null
+    for (const group of GROUPS) {
+      const g =
+        yr === null ? group : { ...group, people: group.people.filter((p) => isAliveIn(p, yr)) }
+      if (!g.people.length) continue
       const x = g.p[0] * view.k + view.tx
       const y = g.p[1] * view.k + view.ty
       const hasSelected = g.people.some((p) => p.id === selectedPersonId.value)
@@ -81,7 +88,10 @@ export function usePeoplePins(
           person,
           x: spread ? x + (col - (inRow - 1) / 2) * gap : x,
           y: spread ? y + 18 + row * gap : y + 18,
-          color: COLOR.get(person.id)!,
+          color:
+            yr === null
+              ? COLOR.get(person.id)!
+              : ALLEGIANCE_BY_ID[getAllegianceAt(person, yr) ?? person.faction].color,
           selected,
           showLabel: selected || listed,
         })

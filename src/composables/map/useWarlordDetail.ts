@@ -2,7 +2,7 @@ import { computed, type Ref } from 'vue'
 import { CAMPAIGNS } from '@/data/campaigns'
 import { PEOPLE, PERSON_BY_ID } from '@/data/people'
 import { PLACE_BY_ID } from '@/data/places'
-import { WARLORD_COLOR, WARLORD_SNAPSHOT_BY_YEAR } from '@/data/warlords'
+import { WARLORD_COLOR, snapshotAt } from '@/data/warlords'
 import { getAllegianceAt } from '@/utils/person'
 import type { AllegianceId } from '@/types/person'
 import type { WarlordYear } from '@/types/warlord'
@@ -13,7 +13,7 @@ const AREA_NOTE: Partial<Record<AllegianceId, { name: string; note: string }>> =
 }
 
 export function useWarlordDetail(year: Ref<WarlordYear>, faction: Ref<AllegianceId | null>) {
-  const snapshot = computed(() => WARLORD_SNAPSHOT_BY_YEAR[year.value])
+  const snapshot = computed(() => snapshotAt(year.value))
   const color = (id: AllegianceId) => WARLORD_COLOR[id] ?? '#888'
 
   const detail = computed(() => {

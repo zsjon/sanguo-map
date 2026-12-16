@@ -26,6 +26,7 @@ const MODE_OPTIONS: { label: string; value: MapMode }[] = [
   { label: '후한 13주', value: 'han' },
   { label: '삼국 정립', value: 'threeKingdoms' },
   { label: '군웅할거', value: 'warlords' },
+  { label: '연표', value: 'timeline' },
 ]
 const YEAR_OPTIONS = WARLORD_YEARS.map((y) => ({ label: `${y}`, value: y }))
 </script>

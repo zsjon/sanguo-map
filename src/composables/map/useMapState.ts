@@ -13,6 +13,7 @@ export function useMapState() {
   const visibleKinds = ref<Record<PlaceKind, boolean>>({ capital: true, city: true, battle: true })
   const showPeople = ref(true)
   const warlordYear = ref<WarlordYear>(199)
+  const timelineYear = ref(184)
 
   const selectedPlaceId = computed(() =>
     selection.value?.kind === 'place' ? selection.value.id : null,
@@ -41,7 +42,7 @@ export function useMapState() {
   }
   // 군웅할거 모드로 바꾸면 우측에 그 시점의 개요를 띄운다
   watch(mode, (m) => {
-    if (m === 'warlords') selection.value = { kind: 'warlord', id: '' }
+    if (m === 'warlords' || m === 'timeline') selection.value = { kind: 'warlord', id: '' }
     else if (selection.value?.kind === 'warlord') selection.value = null
   })
   watch(warlordYear, () => {
@@ -58,6 +59,7 @@ export function useMapState() {
     visibleKinds,
     showPeople,
     warlordYear,
+    timelineYear,
     isWarlordSelection,
     selectedWarlord,
     selectWarlord,
