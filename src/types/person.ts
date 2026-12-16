@@ -46,6 +46,10 @@ export interface Person {
   /** 본관·출신지 (후한 군·현 기준) */
   origin?: string
   role: PersonRole
+  /** 지도에 표시할 대표 거점 (places.ts의 id) */
+  base: string
+  /** 대표 세력. 지도·목록의 색과 분류에 쓴다 */
+  faction: AllegianceId
   allegiances: AllegiancePeriod[]
   /** 삼국지연의 기준 한두 문장 소개 */
   bio: string

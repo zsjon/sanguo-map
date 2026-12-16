@@ -2,20 +2,25 @@
 import { computed, ref, toRef } from 'vue'
 import Button from 'primevue/button'
 import { GEO, project } from '@/data/geo'
+import { PERSON_BY_ID } from '@/data/people'
 import { PLACE_BY_ID } from '@/data/places'
 import { FACTIONS_222, PROVINCES } from '@/data/regions'
 import { useMapLabels } from '@/composables/map/useMapLabels'
 import { usePanZoom } from '@/composables/map/usePanZoom'
+import { usePeoplePins } from '@/composables/map/usePeoplePins'
 import type { MapMode, PlaceKind } from '@/types/map'
 
 const props = defineProps<{
   mode: MapMode
-  selectedId: string | null
+  selectedPlaceId: string | null
+  selectedPersonId: string | null
   visibleKinds: Record<PlaceKind, boolean>
+  showPeople: boolean
 }>()
 
 const emit = defineEmits<{
-  select: [id: string]
+  selectPlace: [id: string]
+  selectPerson: [id: string]
 }>()
 
 const svgRef = ref<SVGSVGElement | null>(null)
@@ -34,33 +39,51 @@ const { areaLabels, pins } = useMapLabels(
   pz.view,
   pz.fitK,
   toRef(props, 'mode'),
-  toRef(props, 'selectedId'),
+  toRef(props, 'selectedPlaceId'),
   toRef(props, 'visibleKinds'),
   fontScale,
 )
 
+const { personPins, clusters } = usePeoplePins(
+  pz.view,
+  pz.fitK,
+  toRef(props, 'showPeople'),
+  toRef(props, 'selectedPersonId'),
+)
+
 const worldTransform = computed(() => `translate(${pz.view.tx},${pz.view.ty}) scale(${pz.view.k})`)
 
-// 포인터 캡처 후에는 pointerup 대상이 svg로 바뀌므로, 누른 순간의 지명을 기억해 둔다
-let pressedPlace: string | undefined
+const focusPlace = (id: string, minRelZoom?: number) => {
+  const place = PLACE_BY_ID.get(id)
+  if (place) pz.flyTo(project(place.coord), minRelZoom)
+}
+
+const focusPerson = (id: string) => {
+  const person = PERSON_BY_ID.get(id)
+  if (person) focusPlace(person.base, 3)
+}
+
+// 포인터 캡처 후에는 pointerup 대상이 svg로 바뀌므로, 누른 순간의 대상을 기억해 둔다
+let pressed: DOMStringMap | undefined
 
 const onPointerDown = (e: PointerEvent) => {
-  pressedPlace = (e.target as Element).closest<SVGElement>('[data-place]')?.dataset.place
+  pressed = (e.target as Element).closest<SVGElement>(
+    '[data-place],[data-person],[data-cluster]',
+  )?.dataset
   pz.onPointerDown(e)
 }
 
 const onPointerUp = (e: PointerEvent) => {
   const isClick = pz.onPointerUp(e)
-  if (isClick && pressedPlace) emit('select', pressedPlace)
-  pressedPlace = undefined
+  if (isClick && pressed) {
+    if (pressed.person) emit('selectPerson', pressed.person)
+    else if (pressed.cluster) focusPlace(pressed.cluster, 2.4)
+    else if (pressed.place) emit('selectPlace', pressed.place)
+  }
+  pressed = undefined
 }
 
-const focusPlace = (id: string) => {
-  const place = PLACE_BY_ID.get(id)
-  if (place) pz.flyTo(project(place.coord))
-}
-
-defineExpose({ focusPlace })
+defineExpose({ focusPlace, focusPerson })
 </script>
 
 <template>
@@ -209,6 +232,45 @@ defineExpose({ focusPlace })
           </text>
         </template>
       </g>
+      <g>
+        <g
+          v-for="c in clusters"
+          :key="`c-${c.placeId}`"
+          :data-cluster="c.placeId"
+          class="cursor-pointer"
+          :transform="`translate(${c.x},${c.y})`"
+        >
+          <title>인물 {{ c.count }}명 · 눌러서 확대</title>
+          <circle r="8.5" fill="#efe5cf" stroke="#1c1a14" stroke-width="1.5" />
+          <text class="cluster-count" y="3.5">{{ c.count }}</text>
+        </g>
+        <g
+          v-for="pin in personPins"
+          :key="`p-${pin.person.id}`"
+          :data-person="pin.person.id"
+          class="cursor-pointer"
+          :transform="`translate(${pin.x},${pin.y})`"
+        >
+          <title>{{ pin.person.ko }} {{ pin.person.hanja }}</title>
+          <circle r="9" fill="transparent" />
+          <circle v-if="pin.selected" r="10" fill="none" stroke="#e0573a" stroke-width="2.5" />
+          <circle
+            :r="pin.selected ? 6.5 : 5"
+            :fill="pin.color"
+            stroke="#f4ead3"
+            stroke-width="1.5"
+          />
+          <text
+            v-if="pin.showLabel"
+            class="person-label"
+            :class="{ 'person-label--selected': pin.selected }"
+            x="10"
+            y="4"
+          >
+            {{ pin.person.ko }}
+          </text>
+        </g>
+      </g>
     </svg>
 
     <div class="absolute bottom-3 left-3 flex flex-col gap-1">
@@ -255,6 +317,22 @@ text {
 }
 .place-label--selected {
   fill: #e0573a;
+}
+.cluster-count {
+  fill: #1c1a14;
+  font: 700 10px var(--font-sans);
+  text-anchor: middle;
+  pointer-events: none;
+}
+.person-label {
+  fill: #f4ead3;
+  stroke: rgb(21 35 43 / 0.85);
+  stroke-width: 3px;
+  font: 700 12px var(--font-sans);
+}
+.person-label--selected {
+  fill: #ffd2c4;
+  font-size: 13px;
 }
 .area {
   text-anchor: middle;

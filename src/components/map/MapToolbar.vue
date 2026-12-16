@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
 import ToggleButton from 'primevue/togglebutton'
 import PlaceSearch from '@/components/map/PlaceSearch.vue'
@@ -6,9 +7,11 @@ import type { MapMode, PlaceKind } from '@/types/map'
 
 const mode = defineModel<MapMode>('mode', { required: true })
 const visibleKinds = defineModel<Record<PlaceKind, boolean>>('visibleKinds', { required: true })
+const showPeople = defineModel<boolean>('showPeople', { required: true })
 
 const emit = defineEmits<{
   pick: [id: string]
+  openPeople: []
 }>()
 
 const MODE_OPTIONS: { label: string; value: MapMode }[] = [
@@ -37,6 +40,13 @@ const MODE_OPTIONS: { label: string; value: MapMode }[] = [
       />
       <ToggleButton v-model="visibleKinds.city" on-label="도시" off-label="도시" />
       <ToggleButton v-model="visibleKinds.battle" on-label="전투지·관문" off-label="전투지·관문" />
+      <ToggleButton v-model="showPeople" on-label="인물" off-label="인물" />
+      <Button
+        label="인물 목록"
+        severity="secondary"
+        class="lg:hidden"
+        @click="emit('openPeople')"
+      />
       <div class="w-full md:w-56">
         <PlaceSearch @pick="emit('pick', $event)" />
       </div>

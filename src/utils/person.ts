@@ -13,3 +13,6 @@ export const isAliveIn = (person: Person, year: number) =>
   (!person.born || person.born <= year) && (!person.died || year <= person.died)
 
 export const formatLifespan = ({ born, died }: Person) => `${born ?? '?'} ~ ${died ?? '?'}`
+
+export const formatPeriod = ({ from, to }: { from?: number; to?: number }) =>
+  from === undefined && to === undefined ? '' : `${from ?? '?'} ~ ${to ?? '?'}`
