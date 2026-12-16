@@ -5,6 +5,7 @@ import SelectButton from 'primevue/selectbutton'
 import ToggleButton from 'primevue/togglebutton'
 import { RouterLink, useRoute } from 'vue-router'
 import GlobalSearch from '@/components/map/GlobalSearch.vue'
+import ShareLinkButton from '@/components/common/ShareLinkButton.vue'
 import { WARLORD_YEARS } from '@/data/warlords'
 import type { MapMode, PlaceKind } from '@/types/map'
 import type { WarlordYear } from '@/types/warlord'
@@ -96,6 +97,7 @@ const YEAR_OPTIONS = WARLORD_YEARS.map((y) => ({ label: `${y}`, value: y }))
           <GlobalSearch @pick="(kind, id) => emit('pick', kind, id)" />
         </div>
       </template>
+      <ShareLinkButton />
     </div>
   </header>
 </template>

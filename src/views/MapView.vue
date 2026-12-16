@@ -21,6 +21,7 @@ import PersonList from '@/components/person/PersonList.vue'
 import PersonPanel from '@/components/person/PersonPanel.vue'
 import { useCampaignMode } from '@/composables/campaign/useCampaignMode'
 import { useMapState } from '@/composables/map/useMapState'
+import { useMapUrlSync } from '@/composables/map/useMapUrlSync'
 import { PERSON_BY_ID } from '@/data/people'
 import type { SearchKind } from '@/utils/search'
 
@@ -83,6 +84,24 @@ const pickPerson = (id: string) => {
   canvas.value?.focusPerson(id)
   peopleDrawer.value = false
 }
+
+useMapUrlSync(
+  {
+    mode,
+    warlordYear,
+    timelineYear,
+    selectedPlaceId,
+    selectedPersonId,
+    selectedWarlord,
+    selectPlace,
+    selectPerson,
+    selectWarlord,
+  },
+  (target) =>
+    target.kind === 'person'
+      ? canvas.value?.focusPerson(target.id)
+      : canvas.value?.focusPlace(target.id),
+)
 
 const pickSearch = (kind: SearchKind, id: string) => {
   if (kind === 'person') pickPerson(id)
