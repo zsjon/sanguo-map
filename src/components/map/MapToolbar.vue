@@ -4,10 +4,11 @@ import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
 import ToggleButton from 'primevue/togglebutton'
 import { RouterLink, useRoute } from 'vue-router'
-import PlaceSearch from '@/components/map/PlaceSearch.vue'
+import GlobalSearch from '@/components/map/GlobalSearch.vue'
 import { WARLORD_YEARS } from '@/data/warlords'
 import type { MapMode, PlaceKind } from '@/types/map'
 import type { WarlordYear } from '@/types/warlord'
+import type { SearchKind } from '@/utils/search'
 
 const mode = defineModel<MapMode>('mode', { required: true })
 const visibleKinds = defineModel<Record<PlaceKind, boolean>>('visibleKinds', { required: true })
@@ -15,7 +16,7 @@ const showPeople = defineModel<boolean>('showPeople', { required: true })
 const warlordYear = defineModel<WarlordYear>('warlordYear', { required: true })
 
 const emit = defineEmits<{
-  pick: [id: string]
+  pick: [kind: SearchKind, id: string]
   openPeople: []
 }>()
 
@@ -91,8 +92,8 @@ const YEAR_OPTIONS = WARLORD_YEARS.map((y) => ({ label: `${y}`, value: y }))
           class="lg:hidden"
           @click="emit('openPeople')"
         />
-        <div class="w-full md:w-56">
-          <PlaceSearch @pick="emit('pick', $event)" />
+        <div class="w-full md:w-64">
+          <GlobalSearch @pick="(kind, id) => emit('pick', kind, id)" />
         </div>
       </template>
     </div>

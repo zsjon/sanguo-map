@@ -22,6 +22,7 @@ import PersonPanel from '@/components/person/PersonPanel.vue'
 import { useCampaignMode } from '@/composables/campaign/useCampaignMode'
 import { useMapState } from '@/composables/map/useMapState'
 import { PERSON_BY_ID } from '@/data/people'
+import type { SearchKind } from '@/utils/search'
 
 const {
   mode,
@@ -83,6 +84,12 @@ const pickPerson = (id: string) => {
   peopleDrawer.value = false
 }
 
+const pickSearch = (kind: SearchKind, id: string) => {
+  if (kind === 'person') pickPerson(id)
+  else if (kind === 'place') pickPlace(id)
+  else router.push({ name: 'campaign', params: { id } })
+}
+
 // 전역 재생 중에는 재생을 멈추고 인물 정보를 모달로 띄운다
 const modalPersonId = ref<string | null>(null)
 const modalPerson = computed(() =>
@@ -105,7 +112,7 @@ const focusPlaceFromModal = (id: string) => {
       v-model:visible-kinds="visibleKinds"
       v-model:show-people="showPeople"
       v-model:warlord-year="warlordYear"
-      @pick="pickPlace"
+      @pick="pickSearch"
       @open-people="peopleDrawer = true"
     />
     <main
