@@ -28,7 +28,8 @@ type Focus = { kind: 'place' | 'person'; id: string }
 
 const one = (v: LocationQuery[string] | undefined) => (Array.isArray(v) ? v[0] : v) ?? undefined
 const sameQuery = (a: Record<string, string>, b: LocationQuery) =>
-  Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => one(b[k]) === v)
+  Object.keys(a).length === Object.keys(b).length &&
+  Object.entries(a).every(([k, v]) => one(b[k]) === v)
 
 /** 지도 상태를 주소의 query와 맞춰, 주소만으로 같은 화면을 다시 열 수 있게 한다 */
 export const useMapUrlSync = (state: MapUrlState, focus: (target: Focus) => void) => {
@@ -54,7 +55,8 @@ export const useMapUrlSync = (state: MapUrlState, focus: (target: Focus) => void
     const mode = one(q.mode) as MapMode | undefined
     state.mode.value = mode && MODES.includes(mode) ? mode : 'han'
     const year = Number(one(q.year))
-    if (state.mode.value === 'warlords' && WARLORD_YEARS.includes(year)) state.warlordYear.value = year
+    if (state.mode.value === 'warlords' && WARLORD_YEARS.includes(year))
+      state.warlordYear.value = year
     if (state.mode.value === 'timeline' && year >= TIMELINE_START && year <= TIMELINE_END)
       state.timelineYear.value = year
     // 모드를 바꾸면 선택이 개요로 돌아가므로, 그 뒤에 선택을 되살린다

@@ -7,7 +7,7 @@ const { groups, total } = useCampaignCatalog()
 </script>
 
 <template>
-  <aside class="overflow-auto border-surface-700 max-md:max-h-[34vh] max-md:border-t md:border-l">
+  <aside class="overflow-auto border-surface-700 max-md:max-h-[40vh] max-md:border-t md:border-l">
     <div class="border-b border-surface-700 p-4">
       <h2 class="font-serif text-2xl font-black">전투 기록</h2>
       <p class="mt-1 text-sm text-surface-400">

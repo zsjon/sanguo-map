@@ -45,7 +45,9 @@ const INDEX: SearchItem[] = [
     title: p.ko,
     hanja: p.hanja,
     sub: `${ALLEGIANCE_BY_ID[p.faction].ko} · ${formatLifespan(p)}${p.courtesy ? ` · 자 ${p.courtesy.ko}` : ''}`,
-    keys: [p.ko, p.hanja, p.courtesy?.ko ?? '', p.courtesy?.hanja ?? ''].filter(Boolean).map(normalize),
+    keys: [p.ko, p.hanja, p.courtesy?.ko ?? '', p.courtesy?.hanja ?? '']
+      .filter(Boolean)
+      .map(normalize),
   })),
   ...PLACES.map((p) => ({
     kind: 'place' as const,

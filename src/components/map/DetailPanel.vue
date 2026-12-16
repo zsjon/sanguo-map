@@ -22,7 +22,7 @@ const emit = defineEmits<{
 
 <template>
   <aside
-    class="overflow-auto border-surface-700 p-5 max-md:max-h-[34vh] max-md:border-t md:border-l"
+    class="overflow-auto border-surface-700 p-5 max-md:max-h-[40vh] max-md:border-t md:border-l"
     aria-live="polite"
   >
     <PersonPanel

@@ -18,7 +18,7 @@ const emit = defineEmits<{
 
 <template>
   <div
-    class="absolute right-3 bottom-3 left-16 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-surface-700 bg-surface-900/90 px-4 py-3 backdrop-blur"
+    class="absolute right-2 bottom-2 left-14 flex flex-wrap items-center max-md:gap-2 max-md:px-2.5 max-md:py-2 md:right-3 md:bottom-3 md:left-16 gap-x-4 gap-y-2 rounded-xl border border-surface-700 bg-surface-900/90 px-4 py-3 backdrop-blur"
   >
     <div class="flex gap-1">
       <Button label="◀" aria-label="이전 해" severity="secondary" @click="emit('step', -1)" />

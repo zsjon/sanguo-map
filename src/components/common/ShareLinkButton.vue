@@ -2,6 +2,11 @@
 import { ref } from 'vue'
 import Button from 'primevue/button'
 
+defineProps<{
+  /** 좁은 화면용 짧은 이름 */
+  compact?: boolean
+}>()
+
 const copied = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -31,7 +36,7 @@ const copy = async () => {
 
 <template>
   <Button
-    :label="copied ? '복사했어요' : '링크 복사'"
+    :label="copied ? (compact ? '복사됨' : '복사했어요') : compact ? '링크' : '링크 복사'"
     :severity="copied ? 'success' : 'secondary'"
     aria-live="polite"
     @click="copy"

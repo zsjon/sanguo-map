@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import Drawer from 'primevue/drawer'
 import CampaignCatalog from '@/components/campaign/CampaignCatalog.vue'
@@ -21,6 +22,7 @@ import PersonList from '@/components/person/PersonList.vue'
 import PersonPanel from '@/components/person/PersonPanel.vue'
 import { useCampaignMode } from '@/composables/campaign/useCampaignMode'
 import { useMapState } from '@/composables/map/useMapState'
+import { useMediaQuery } from '@/composables/common/useMediaQuery'
 import { useMapUrlSync } from '@/composables/map/useMapUrlSync'
 import { PERSON_BY_ID } from '@/data/people'
 import type { SearchKind } from '@/utils/search'
@@ -103,6 +105,20 @@ useMapUrlSync(
       : canvas.value?.focusPlace(target.id),
 )
 
+// 휴대폰에서는 하단 정보 시트를 접어 지도를 넓게 볼 수 있게 한다
+const isMobile = useMediaQuery('(max-width: 767px)')
+const sheetOpen = ref(true)
+watch(
+  () => [
+    selectedPlaceId.value,
+    selectedPersonId.value,
+    selectedWarlord.value,
+    route.name,
+    stepIndex.value,
+  ],
+  () => (sheetOpen.value = true),
+)
+
 const pickSearch = (kind: SearchKind, id: string) => {
   if (kind === 'person') pickPerson(id)
   else if (kind === 'place') pickPlace(id)
@@ -173,6 +189,14 @@ const focusPlaceFromModal = (id: string) => {
         <template v-else-if="isTimeline" #top="{ view }">
           <TimelineMarkers :view="view" :campaigns="timeline.campaigns.value" />
         </template>
+        <Button
+          v-if="isMobile"
+          :label="sheetOpen ? '정보 접기 ▾' : '정보 보기 ▴'"
+          severity="secondary"
+          size="small"
+          class="absolute top-2 right-2"
+          @click="sheetOpen = !sheetOpen"
+        />
         <CampaignTimeline
           v-if="campaign"
           v-model:speed="speed"
@@ -194,37 +218,42 @@ const focusPlaceFromModal = (id: string) => {
           @step="timeline.step"
         />
       </MapCanvas>
-      <CampaignStepPanel
-        v-if="campaign && step"
-        :campaign="campaign"
-        :step="step"
-        :step-index="stepIndex"
-        @select-person="openPersonModal"
-      />
-      <CampaignCatalog v-else-if="route.name === 'campaigns'" />
-      <TimelinePanel
-        v-else-if="isTimeline && isWarlordSelection && !selectedWarlord"
-        :year="timelineYear"
-        :era-year="timeline.eraYear.value"
-        :snapshot="timeline.snapshot.value"
-        :campaigns="timeline.campaigns.value"
-        :deaths="timeline.deaths.value"
-        @select-warlord="selectWarlord"
-        @select-person="pickPerson"
-      />
-      <DetailPanel
-        v-else
-        :place="selectedPlace"
-        :person="selectedPerson"
-        :warlord="
-          isWarlordSelection
-            ? { year: isTimeline ? timeline.eraYear.value : warlordYear, faction: selectedWarlord }
-            : undefined
-        "
-        @select-place="pickPlace"
-        @select-person="pickPerson"
-        @select-warlord="selectWarlord"
-      />
+      <template v-if="!isMobile || sheetOpen">
+        <CampaignStepPanel
+          v-if="campaign && step"
+          :campaign="campaign"
+          :step="step"
+          :step-index="stepIndex"
+          @select-person="openPersonModal"
+        />
+        <CampaignCatalog v-else-if="route.name === 'campaigns'" />
+        <TimelinePanel
+          v-else-if="isTimeline && isWarlordSelection && !selectedWarlord"
+          :year="timelineYear"
+          :era-year="timeline.eraYear.value"
+          :snapshot="timeline.snapshot.value"
+          :campaigns="timeline.campaigns.value"
+          :deaths="timeline.deaths.value"
+          @select-warlord="selectWarlord"
+          @select-person="pickPerson"
+        />
+        <DetailPanel
+          v-else
+          :place="selectedPlace"
+          :person="selectedPerson"
+          :warlord="
+            isWarlordSelection
+              ? {
+                  year: isTimeline ? timeline.eraYear.value : warlordYear,
+                  faction: selectedWarlord,
+                }
+              : undefined
+          "
+          @select-place="pickPlace"
+          @select-person="pickPerson"
+          @select-warlord="selectWarlord"
+        />
+      </template>
     </main>
     <Dialog
       :visible="!!modalPerson"

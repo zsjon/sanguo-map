@@ -31,7 +31,10 @@ const allegiances = computed(() =>
 const relations = computed(() => relationsOf(props.person.id))
 const relatedCount = computed(() => groupRelationsByPerson(relations.value).length)
 const relationRows = computed(() => {
-  const rows = new Map<string, { label: string; color: string; people: { id: string; ko: string }[] }>()
+  const rows = new Map<
+    string,
+    { label: string; color: string; people: { id: string; ko: string }[] }
+  >()
   for (const r of relations.value) {
     const row = rows.get(r.label) ?? {
       label: r.label,
@@ -85,26 +88,26 @@ const showOnMap = (id: string) => {
     </dl>
 
     <div class="mb-4 flex flex-wrap gap-2">
-    <RouterLink
-      v-if="stopCount >= 2"
-      v-slot="{ navigate }"
-      :to="{ name: 'journey', params: { id: person.id } }"
-      custom
-    >
+      <RouterLink
+        v-if="stopCount >= 2"
+        v-slot="{ navigate }"
+        :to="{ name: 'journey', params: { id: person.id } }"
+        custom
+      >
+        <Button
+          :label="`행적 보기 (${stopCount}곳)`"
+          severity="secondary"
+          size="small"
+          @click="navigate"
+        />
+      </RouterLink>
       <Button
-        :label="`행적 보기 (${stopCount}곳)`"
+        v-if="relatedCount"
+        :label="`관계도 보기 (${relatedCount}명)`"
         severity="secondary"
         size="small"
-        @click="navigate"
+        @click="graphOpen = true"
       />
-    </RouterLink>
-    <Button
-      v-if="relatedCount"
-      :label="`관계도 보기 (${relatedCount}명)`"
-      severity="secondary"
-      size="small"
-      @click="graphOpen = true"
-    />
     </div>
 
     <p v-if="person.courtesy" class="mb-2 leading-relaxed">
