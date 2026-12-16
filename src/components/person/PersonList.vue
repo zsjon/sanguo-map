@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import Listbox from 'primevue/listbox'
+import PersonPortrait from '@/components/person/PersonPortrait.vue'
 import { ALLEGIANCES } from '@/data/allegiances'
 import { PEOPLE } from '@/data/people'
 import type { Person } from '@/types/person'
@@ -55,7 +56,8 @@ const total = computed(() => PEOPLE.length)
       </div>
     </template>
     <template #option="{ option }">
-      <div class="flex w-full items-baseline gap-2">
+      <div class="flex w-full items-center gap-2">
+        <PersonPortrait :person="option" class="size-8 shrink-0 rounded-md" />
         <span class="font-bold">{{ option.ko }}</span>
         <span class="font-serif text-sm text-surface-400">{{ option.hanja }}</span>
         <span class="ml-auto text-xs text-surface-400">{{ lifespan(option) }}</span>

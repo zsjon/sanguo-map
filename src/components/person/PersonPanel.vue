@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import Tag from 'primevue/tag'
+import PersonPortrait from '@/components/person/PersonPortrait.vue'
 import { ALLEGIANCE_BY_ID, PERSON_ROLE_LABEL } from '@/data/allegiances'
 import { PLACE_BY_ID } from '@/data/places'
 import { formatLifespan, formatPeriod } from '@/utils/person'
@@ -22,9 +23,14 @@ const allegiances = computed(() =>
 
 <template>
   <div>
-    <div class="text-sm font-bold text-primary">{{ PERSON_ROLE_LABEL[person.role] }}</div>
-    <h2 class="mt-1 font-serif text-4xl leading-tight font-black">{{ person.ko }}</h2>
-    <div class="font-serif text-xl text-surface-400">{{ person.hanja }}</div>
+    <div class="flex items-center gap-4">
+      <PersonPortrait :person="person" class="size-24 shrink-0 rounded-xl" />
+      <div class="min-w-0">
+        <div class="text-sm font-bold text-primary">{{ PERSON_ROLE_LABEL[person.role] }}</div>
+        <h2 class="mt-1 font-serif text-4xl leading-tight font-black">{{ person.ko }}</h2>
+        <div class="font-serif text-xl text-surface-400">{{ person.hanja }}</div>
+      </div>
+    </div>
 
     <dl
       class="mt-3 mb-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-surface-700 pb-4 text-sm"
