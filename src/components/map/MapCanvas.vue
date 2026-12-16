@@ -80,7 +80,7 @@ const onPointerUp = (e: PointerEvent) => {
   pressed = undefined
 }
 
-defineExpose({ focusPlace, focusPerson })
+defineExpose({ focusPlace, focusPerson, fitBounds: pz.fitBounds, view: pz.view })
 </script>
 
 <template>
@@ -129,6 +129,7 @@ defineExpose({ focusPlace, focusPerson })
             fill-opacity="0.72"
           />
         </g>
+        <slot name="underlay" />
         <path
           :d="GEO.lakes"
           fill="#2d5466"
@@ -173,6 +174,8 @@ defineExpose({ focusPlace, focusPerson })
           {{ t.text }}
         </text>
       </g>
+
+      <slot name="overlay" :view="pz.view" />
 
       <g>
         <g
@@ -268,7 +271,10 @@ defineExpose({ focusPlace, focusPerson })
           </text>
         </g>
       </g>
+      <slot name="top" />
     </svg>
+
+    <slot />
 
     <div class="absolute bottom-3 left-3 flex flex-col gap-1">
       <Button label="+" aria-label="확대" severity="secondary" @click="pz.zoomAt(1.5)" />

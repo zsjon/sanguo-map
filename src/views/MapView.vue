@@ -1,10 +1,18 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import Drawer from 'primevue/drawer'
+import CampaignArrows from '@/components/campaign/CampaignArrows.vue'
+import CampaignEvents from '@/components/campaign/CampaignEvents.vue'
+import CampaignSidebar from '@/components/campaign/CampaignSidebar.vue'
+import CampaignStepPanel from '@/components/campaign/CampaignStepPanel.vue'
+import CampaignTimeline from '@/components/campaign/CampaignTimeline.vue'
+import CampaignUnderlay from '@/components/campaign/CampaignUnderlay.vue'
 import DetailPanel from '@/components/map/DetailPanel.vue'
 import MapCanvas from '@/components/map/MapCanvas.vue'
 import MapToolbar from '@/components/map/MapToolbar.vue'
 import PersonList from '@/components/person/PersonList.vue'
+import { useCampaignMode } from '@/composables/campaign/useCampaignMode'
 import { useMapState } from '@/composables/map/useMapState'
 
 const {
@@ -19,8 +27,28 @@ const {
   selectPerson,
 } = useMapState()
 
+const router = useRouter()
 const canvas = ref<InstanceType<typeof MapCanvas> | null>(null)
 const peopleDrawer = ref(false)
+
+const {
+  campaign,
+  step,
+  steps,
+  stepIndex,
+  progress,
+  playing,
+  speed,
+  territory,
+  arrows,
+  events,
+  ancientRivers,
+  riverLabels,
+  goTo,
+  next,
+  prev,
+  togglePlay,
+} = useCampaignMode(canvas)
 
 const pickPlace = (id: string) => {
   selectPlace(id)
@@ -31,6 +59,11 @@ const pickPerson = (id: string) => {
   selectPerson(id)
   canvas.value?.focusPerson(id)
   peopleDrawer.value = false
+}
+
+const openPersonFromCampaign = async (id: string) => {
+  await router.push({ name: 'map' })
+  pickPerson(id)
 }
 </script>
 
@@ -47,19 +80,55 @@ const pickPerson = (id: string) => {
       class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_320px] md:grid-rows-1 lg:grid-cols-[260px_minmax(0,1fr)_320px]"
     >
       <div class="hidden min-h-0 border-r border-surface-700 lg:block">
-        <PersonList :selected-id="selectedPersonId" @select="pickPerson" />
+        <CampaignSidebar
+          v-if="campaign"
+          :campaign="campaign"
+          :step-index="stepIndex"
+          @go-to="goTo"
+        />
+        <PersonList v-else :selected-id="selectedPersonId" @select="pickPerson" />
       </div>
       <MapCanvas
         ref="canvas"
-        :mode="mode"
-        :selected-place-id="selectedPlaceId"
-        :selected-person-id="selectedPersonId"
+        :mode="campaign ? 'han' : mode"
+        :selected-place-id="campaign ? null : selectedPlaceId"
+        :selected-person-id="campaign ? null : selectedPersonId"
         :visible-kinds="visibleKinds"
-        :show-people="showPeople"
+        :show-people="showPeople && !campaign"
         @select-place="selectPlace"
         @select-person="selectPerson"
+      >
+        <template v-if="campaign" #underlay>
+          <CampaignUnderlay :territory="territory" :ancient-rivers="ancientRivers" />
+        </template>
+        <template v-if="campaign" #overlay>
+          <CampaignArrows :arrows="arrows" :river-labels="riverLabels" />
+        </template>
+        <template v-if="campaign" #top>
+          <CampaignEvents :events="events" />
+        </template>
+        <CampaignTimeline
+          v-if="campaign"
+          v-model:speed="speed"
+          :steps="steps"
+          :step-index="stepIndex"
+          :progress="progress"
+          :playing="playing"
+          @go-to="goTo"
+          @prev="prev"
+          @next="next"
+          @toggle-play="togglePlay"
+        />
+      </MapCanvas>
+      <CampaignStepPanel
+        v-if="campaign && step"
+        :campaign="campaign"
+        :step="step"
+        :step-index="stepIndex"
+        @select-person="openPersonFromCampaign"
       />
       <DetailPanel
+        v-else
         :place="selectedPlace"
         :person="selectedPerson"
         @select-place="pickPlace"

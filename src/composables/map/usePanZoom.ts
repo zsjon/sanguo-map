@@ -1,6 +1,12 @@
 import { onBeforeUnmount, onMounted, reactive, ref, type Ref } from 'vue'
 import type { Point } from '@/types/map'
 
+interface ViewState {
+  k: number
+  tx: number
+  ty: number
+}
+
 interface Options {
   width: number
   height: number
@@ -20,10 +26,49 @@ export function usePanZoom(el: Ref<SVGSVGElement | null>, opts: Options) {
   let touched = false
 
   // 지도가 항상 화면을 꽉 채우도록, 가장자리가 화면 안으로 들어오지 못하게 막는다
-  const clamp = () => {
-    view.k = Math.min(Math.max(view.k, fitK.value), fitK.value * (opts.maxZoom ?? 14))
-    view.tx = Math.min(0, Math.max(size.width - opts.width * view.k, view.tx))
-    view.ty = Math.min(0, Math.max(size.height - opts.height * view.k, view.ty))
+  const clampView = (v: ViewState) => {
+    v.k = Math.min(Math.max(v.k, fitK.value), fitK.value * (opts.maxZoom ?? 14))
+    v.tx = Math.min(0, Math.max(size.width - opts.width * v.k, v.tx))
+    v.ty = Math.min(0, Math.max(size.height - opts.height * v.k, v.ty))
+    return v
+  }
+  const clamp = () => clampView(view)
+
+  let anim = 0
+  const animateTo = (target: ViewState, ms = 900) => {
+    cancelAnimationFrame(anim)
+    const from = { ...view }
+    const t0 = performance.now()
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / ms)
+      const e = 1 - (1 - p) ** 3
+      view.k = from.k + (target.k - from.k) * e
+      view.tx = from.tx + (target.tx - from.tx) * e
+      view.ty = from.ty + (target.ty - from.ty) * e
+      if (p < 1) anim = requestAnimationFrame(tick)
+    }
+    anim = requestAnimationFrame(tick)
+  }
+
+  /** 주어진 점들이 모두 보이도록 부드럽게 이동한다. inset은 화면 가장자리를 가리는 UI의 크기 */
+  const fitBounds = (
+    points: Point[],
+    inset: { top?: number; bottom?: number; left?: number; right?: number } = {},
+  ) => {
+    if (!points.length) return
+    touched = true
+    const xs = points.map((p) => p[0])
+    const ys = points.map((p) => p[1])
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+    const { top = 0, bottom = 0, left = 0, right = 0 } = inset
+    const w = size.width - left - right
+    const h = size.height - top - bottom
+    // 너무 좁은 범위는 주변 지형이 보이도록 최소 크기를 둔다
+    const k = Math.min(w / Math.max(x1 - x0, 150) / 1.5, h / Math.max(y1 - y0, 110) / 1.5)
+    const target = clampView({ k, tx: 0, ty: 0 })
+    target.tx = left + w / 2 - ((x0 + x1) / 2) * target.k
+    target.ty = top + h / 2 - ((y0 + y1) / 2) * target.k
+    animateTo(clampView(target))
   }
 
   const centerOn = ([x, y]: Point, k = view.k) => {
@@ -62,11 +107,13 @@ export function usePanZoom(el: Ref<SVGSVGElement | null>, opts: Options) {
 
   const onWheel = (e: WheelEvent) => {
     e.preventDefault()
+    cancelAnimationFrame(anim)
     const [x, y] = local(e)
     zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018)), x, y)
   }
 
   const onPointerDown = (e: PointerEvent) => {
+    cancelAnimationFrame(anim)
     el.value?.setPointerCapture(e.pointerId)
     pointers.set(e.pointerId, [e.clientX, e.clientY])
     moved = 0
@@ -132,11 +179,13 @@ export function usePanZoom(el: Ref<SVGSVGElement | null>, opts: Options) {
   })
   onBeforeUnmount(() => {
     observer?.disconnect()
+    cancelAnimationFrame(anim)
     el.value?.removeEventListener('wheel', onWheel)
   })
 
   return {
     view,
+    fitBounds,
     fitK,
     baseK,
     width,

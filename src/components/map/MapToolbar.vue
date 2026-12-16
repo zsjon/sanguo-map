@@ -2,6 +2,7 @@
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
 import ToggleButton from 'primevue/togglebutton'
+import { RouterLink, useRoute } from 'vue-router'
 import PlaceSearch from '@/components/map/PlaceSearch.vue'
 import type { MapMode, PlaceKind } from '@/types/map'
 
@@ -13,6 +14,8 @@ const emit = defineEmits<{
   pick: [id: string]
   openPeople: []
 }>()
+
+const route = useRoute()
 
 const MODE_OPTIONS: { label: string; value: MapMode }[] = [
   { label: '후한 13주', value: 'han' },
@@ -31,25 +34,45 @@ const MODE_OPTIONS: { label: string; value: MapMode }[] = [
       </small>
     </h1>
     <div class="flex w-full flex-wrap items-center gap-2 md:ml-auto md:w-auto">
-      <SelectButton
-        v-model="mode"
-        :options="MODE_OPTIONS"
-        option-label="label"
-        option-value="value"
-        :allow-empty="false"
-      />
-      <ToggleButton v-model="visibleKinds.city" on-label="도시" off-label="도시" />
-      <ToggleButton v-model="visibleKinds.battle" on-label="전투지·관문" off-label="전투지·관문" />
-      <ToggleButton v-model="showPeople" on-label="인물" off-label="인물" />
-      <Button
-        label="인물 목록"
-        severity="secondary"
-        class="lg:hidden"
-        @click="emit('openPeople')"
-      />
-      <div class="w-full md:w-56">
-        <PlaceSearch @pick="emit('pick', $event)" />
-      </div>
+      <RouterLink
+        v-slot="{ navigate }"
+        :to="
+          route.name === 'campaign'
+            ? { name: 'map' }
+            : { name: 'campaign', params: { id: 'guandu' } }
+        "
+        custom
+      >
+        <Button
+          :label="route.name === 'campaign' ? '지도로 돌아가기' : '전역 재생'"
+          @click="navigate"
+        />
+      </RouterLink>
+      <template v-if="route.name !== 'campaign'">
+        <SelectButton
+          v-model="mode"
+          :options="MODE_OPTIONS"
+          option-label="label"
+          option-value="value"
+          :allow-empty="false"
+        />
+        <ToggleButton v-model="visibleKinds.city" on-label="도시" off-label="도시" />
+        <ToggleButton
+          v-model="visibleKinds.battle"
+          on-label="전투지·관문"
+          off-label="전투지·관문"
+        />
+        <ToggleButton v-model="showPeople" on-label="인물" off-label="인물" />
+        <Button
+          label="인물 목록"
+          severity="secondary"
+          class="lg:hidden"
+          @click="emit('openPeople')"
+        />
+        <div class="w-full md:w-56">
+          <PlaceSearch @pick="emit('pick', $event)" />
+        </div>
+      </template>
     </div>
   </header>
 </template>
