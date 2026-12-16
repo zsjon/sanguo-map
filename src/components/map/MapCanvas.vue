@@ -41,10 +41,18 @@ const { areaLabels, pins } = useMapLabels(
 
 const worldTransform = computed(() => `translate(${pz.view.tx},${pz.view.ty}) scale(${pz.view.k})`)
 
+// 포인터 캡처 후에는 pointerup 대상이 svg로 바뀌므로, 누른 순간의 지명을 기억해 둔다
+let pressedPlace: string | undefined
+
+const onPointerDown = (e: PointerEvent) => {
+  pressedPlace = (e.target as Element).closest<SVGElement>('[data-place]')?.dataset.place
+  pz.onPointerDown(e)
+}
+
 const onPointerUp = (e: PointerEvent) => {
-  if (!pz.onPointerUp(e)) return
-  const id = (e.target as Element).closest<SVGElement>('[data-place]')?.dataset.place
-  if (id) emit('select', id)
+  const isClick = pz.onPointerUp(e)
+  if (isClick && pressedPlace) emit('select', pressedPlace)
+  pressedPlace = undefined
 }
 
 const focusPlace = (id: string) => {
@@ -62,7 +70,7 @@ defineExpose({ focusPlace })
       class="absolute inset-0 size-full touch-none select-none"
       :class="pz.isDragging.value ? 'cursor-grabbing' : 'cursor-grab'"
       aria-label="삼국지 시대 지도"
-      @pointerdown="pz.onPointerDown"
+      @pointerdown="onPointerDown"
       @pointermove="pz.onPointerMove"
       @pointerup="onPointerUp"
       @pointercancel="pz.onPointerUp"
