@@ -208,7 +208,12 @@ const focusPlaceFromModal = (id: string) => {
       class="w-[28rem] max-w-[92vw]"
       @update:visible="modalPersonId = null"
     >
-      <PersonPanel v-if="modalPerson" :person="modalPerson" @select-place="focusPlaceFromModal" />
+      <PersonPanel
+        v-if="modalPerson"
+        :person="modalPerson"
+        @select-place="focusPlaceFromModal"
+        @select-person="openPersonModal"
+      />
     </Dialog>
     <Drawer v-model:visible="peopleDrawer" header="인물 목록" class="!w-80 max-w-[90vw]">
       <PersonList :selected-id="selectedPersonId" @select="pickPerson" />

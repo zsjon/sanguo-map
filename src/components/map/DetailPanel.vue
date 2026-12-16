@@ -25,7 +25,12 @@ const emit = defineEmits<{
     class="overflow-auto border-surface-700 p-5 max-md:max-h-[34vh] max-md:border-t md:border-l"
     aria-live="polite"
   >
-    <PersonPanel v-if="person" :person="person" @select-place="emit('selectPlace', $event)" />
+    <PersonPanel
+      v-if="person"
+      :person="person"
+      @select-place="emit('selectPlace', $event)"
+      @select-person="emit('selectPerson', $event)"
+    />
     <PlacePanel v-else-if="place" :place="place" @select-person="emit('selectPerson', $event)" />
     <WarlordPanel
       v-else-if="warlord"
