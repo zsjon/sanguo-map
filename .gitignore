@@ -40,3 +40,4 @@ __screenshots__/
 
 # Natural Earth 원본 (scripts/geo 참고)
 .natural-earth
+__pycache__/

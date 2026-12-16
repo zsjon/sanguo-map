@@ -5,11 +5,14 @@ import SelectButton from 'primevue/selectbutton'
 import ToggleButton from 'primevue/togglebutton'
 import { RouterLink, useRoute } from 'vue-router'
 import PlaceSearch from '@/components/map/PlaceSearch.vue'
+import { WARLORD_YEARS } from '@/data/warlords'
 import type { MapMode, PlaceKind } from '@/types/map'
+import type { WarlordYear } from '@/types/warlord'
 
 const mode = defineModel<MapMode>('mode', { required: true })
 const visibleKinds = defineModel<Record<PlaceKind, boolean>>('visibleKinds', { required: true })
 const showPeople = defineModel<boolean>('showPeople', { required: true })
+const warlordYear = defineModel<WarlordYear>('warlordYear', { required: true })
 
 const emit = defineEmits<{
   pick: [id: string]
@@ -22,7 +25,9 @@ const isMap = computed(() => route.name === 'map')
 const MODE_OPTIONS: { label: string; value: MapMode }[] = [
   { label: '후한 13주', value: 'han' },
   { label: '삼국 정립', value: 'threeKingdoms' },
+  { label: '군웅할거', value: 'warlords' },
 ]
+const YEAR_OPTIONS = WARLORD_YEARS.map((y) => ({ label: `${y}`, value: y }))
 </script>
 
 <template>
@@ -62,6 +67,15 @@ const MODE_OPTIONS: { label: string; value: MapMode }[] = [
           option-label="label"
           option-value="value"
           :allow-empty="false"
+        />
+        <SelectButton
+          v-if="mode === 'warlords'"
+          v-model="warlordYear"
+          :options="YEAR_OPTIONS"
+          option-label="label"
+          option-value="value"
+          :allow-empty="false"
+          aria-label="군웅할거 시점"
         />
         <ToggleButton v-model="visibleKinds.city" on-label="도시" off-label="도시" />
         <ToggleButton

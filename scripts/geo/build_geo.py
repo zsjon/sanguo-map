@@ -11,14 +11,16 @@ import sys
 import numpy as np
 import shapely
 import shapely.affinity
+import shapely.ops
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Polygon, box, shape
 from shapely.ops import unary_union
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from geo_data import SEEDS  # noqa: E402
+from geo_data import SEEDS, WARLORD_YEARS, warlord  # noqa: E402
 
 SRC, OUT = sys.argv[1], sys.argv[2]
+OUT_WARLORDS = sys.argv[3] if len(sys.argv) > 3 else None
 LON0, LON1, LAT0, LAT1 = 90.0, 142.0, 15.0, 46.0
 K, CF = 40.0, math.cos(math.radians(31))
 W, H = round((LON1 - LON0) * CF * K), round((LAT1 - LAT0) * K)
@@ -137,3 +139,28 @@ out = {
 with open(OUT, "w") as f:
     json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
 print(f"{OUT}: {W}x{H}, {os.path.getsize(OUT) // 1024} KB")
+
+
+def label_point(g):
+    """가장 큰 조각 안쪽에서 경계와 가장 먼 점 (투영 좌표)"""
+    part = max(getattr(g, "geoms", [g]), key=lambda x: x.area)
+    p = shapely.ops.polylabel(part, tolerance=0.05)
+    return [round(v, 1) for v in pj(p.x, p.y)]
+
+
+if OUT_WARLORDS:
+    warlords = {}
+    for year in WARLORD_YEARS:
+        groups = {}
+        for i, s in enumerate(SEEDS):
+            owner = warlord(year, *s)
+            if owner:
+                groups.setdefault(owner, []).append(cells[i])
+        shapes = {k: unary_union(v).intersection(land) for k, v in groups.items()}
+        warlords[year] = {
+            "areas": {k: geom_d(g) for k, g in shapes.items()},
+            "labels": {k: label_point(g) for k, g in shapes.items() if k not in ("han", "none")},
+        }
+    with open(OUT_WARLORDS, "w") as f:
+        json.dump(warlords, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"{OUT_WARLORDS}: {os.path.getsize(OUT_WARLORDS) // 1024} KB")

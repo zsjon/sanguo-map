@@ -81,3 +81,139 @@ SEEDS = [
     (94.5, 23.5, "out", "none"), (93.5, 27.5, "out", "none"), (102.0, 34.5, "out", "none"),
     (105.0, 39.3, "out", "none"), (121.0, 23.7, "out", "none"),
 ]
+
+
+# 군웅할거 시점별 세력. 각 군 치소 시드의 주인을 연도별로 정한다.
+WARLORD_YEARS = [191, 194, 197, 199, 207]
+
+
+def _near(lon, lat, x, y, d=0.3):
+    return abs(lon - x) < d and abs(lat - y) < d
+
+
+def _any(lon, lat, pts):
+    return any(_near(lon, lat, x, y) for x, y in pts)
+
+
+# 자주 쓰는 군 치소
+NANYANG = [(112.53, 33.00), (112.36, 32.52)]
+HANZHONG = [(107.03, 33.07), (110.23, 32.23), (110.73, 32.05), (109.00, 32.70)]
+GUANZHONG = [(108.88, 34.31), (109.10, 34.55), (108.45, 34.30)]
+HONGNONG_HEDONG = [(110.87, 34.52), (111.10, 35.10), (111.50, 36.10)]
+LUOYANG, HENEI = (112.63, 34.73), (113.13, 35.07)
+BEIHAI = [(118.75, 36.75), (119.75, 36.38)]
+YOUBEIPING_LIAOXI = [(118.00, 39.95), (120.50, 40.80)]
+DONGJUN = (115.03, 35.71)
+CAO_YAN_194 = [(115.57, 35.07), (116.40, 35.90)]
+RUNAN = [(114.62, 32.96), (113.70, 33.10)]
+PEI = [(115.78, 33.85), (116.80, 33.95)]
+JIUJIANG_LUJIANG = [(116.78, 32.57), (117.27, 31.86), (117.00, 31.10)]
+HUAI_NORTH = [(116.78, 32.57), (117.27, 31.86)]
+YUZHANG = [(115.90, 28.68), (116.67, 29.00), (115.00, 27.10), (114.93, 25.85)]
+XU_LIUBEI_199 = [(117.95, 34.13), (117.18, 34.26), (118.35, 34.60), (118.90, 33.60)]
+
+
+def warlord(year, lon, lat, prov, f222):
+    """해당 연도에 이 군을 차지한 세력. 'han'은 조정이 임명한 지방관이 버틴 곳, 'none'은 주인 없는 땅."""
+    if prov == "out":
+        return None
+    if f222 == "gs":
+        return "liaodong"
+    if prov == "liang":
+        return "xiliang"
+    if prov == "jiao":
+        return "han"
+    if prov == "yi":
+        return "zhanglu" if _any(lon, lat, HANZHONG) else "liuzhang"
+    if prov == "bing" and f222 == "none":
+        return "none"
+    pt = (lon, lat)
+
+    if year == 191:
+        if prov == "sili":
+            if _near(*pt, *LUOYANG):
+                return "none"
+            return "han" if _near(*pt, *HENEI) else "dongzhuo"
+        if prov == "ji":
+            return "yuanshao"
+        if prov == "yan":
+            return "wei" if _near(*pt, *DONGJUN) else "han"
+        if prov == "xu":
+            return "taoqian"
+        if prov == "qing":
+            return "han" if _any(*pt, BEIHAI) else "huangjin"
+        if prov == "jing":
+            return "yuanshu" if _any(*pt, NANYANG) else "liubiao"
+        if prov == "you":
+            return "gongsunzan" if _any(*pt, YOUBEIPING_LIAOXI) else "han"
+        if prov == "bing":
+            return "none"
+        return "han"  # 예주·양주
+
+    if year == 194:
+        if prov == "sili":
+            if _near(*pt, *LUOYANG):
+                return "none"
+            return "han" if _near(*pt, *HENEI) else "dongzhuo"
+        if prov == "yu":
+            if _any(*pt, RUNAN):
+                return "yuanshu"
+            return "shu" if _any(*pt, PEI) else "han"
+        if prov == "ji":
+            return "yuanshao"
+        if prov == "yan":
+            return "wei" if _any(*pt, CAO_YAN_194) else "lubu"
+        if prov == "xu":
+            return "shu"
+        if prov == "qing":
+            return "han" if _any(*pt, BEIHAI) else "gongsunzan"
+        if prov == "jing":
+            return "liubiao"
+        if prov == "yang":
+            return "yuanshu" if _any(*pt, JIUJIANG_LUJIANG) else "han"
+        if prov == "you":
+            return "gongsunzan"
+        return "none"  # 병주
+
+    if year == 197:
+        if prov == "sili":
+            if _any(*pt, GUANZHONG):
+                return "dongzhuo"
+            if _near(*pt, *LUOYANG):
+                return "wei"
+            return "han"
+        if prov in ("yu", "yan"):
+            return "wei"
+        if prov in ("ji", "qing", "bing"):
+            return "yuanshao"
+        if prov == "xu":
+            return "lubu"
+        if prov == "jing":
+            return "zhangxiu" if _any(*pt, NANYANG) else "liubiao"
+        if prov == "yang":
+            if _any(*pt, JIUJIANG_LUJIANG):
+                return "yuanshu"
+            return "han" if _any(*pt, YUZHANG) else "wu"
+        if prov == "you":
+            return "gongsunzan"
+
+    if year == 199:
+        if prov in ("sili", "yu", "yan"):
+            return "wei"
+        if prov in ("ji", "qing", "bing", "you"):
+            return "yuanshao"
+        if prov == "xu":
+            return "shu" if _any(*pt, XU_LIUBEI_199) else "wei"
+        if prov == "jing":
+            return "wei" if _any(*pt, NANYANG) else "liubiao"
+        if prov == "yang":
+            return "wei" if _any(*pt, HUAI_NORTH) else "wu"
+
+    if year == 207:
+        if prov == "jing":
+            return "wei" if _any(*pt, NANYANG) else "liubiao"
+        if prov == "yang":
+            return "wei" if _any(*pt, HUAI_NORTH) else "wu"
+        return "wei"
+
+    raise ValueError(f"{year} {prov} {lon},{lat}")

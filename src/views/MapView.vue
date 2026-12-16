@@ -23,6 +23,10 @@ const {
   mode,
   visibleKinds,
   showPeople,
+  warlordYear,
+  isWarlordSelection,
+  selectedWarlord,
+  selectWarlord,
   selectedPlaceId,
   selectedPersonId,
   selectedPlace,
@@ -87,6 +91,7 @@ const focusPlaceFromModal = (id: string) => {
       v-model:mode="mode"
       v-model:visible-kinds="visibleKinds"
       v-model:show-people="showPeople"
+      v-model:warlord-year="warlordYear"
       @pick="pickPlace"
       @open-people="peopleDrawer = true"
     />
@@ -109,8 +114,11 @@ const focusPlaceFromModal = (id: string) => {
         :selected-person-id="campaign ? null : selectedPersonId"
         :visible-kinds="visibleKinds"
         :show-people="showPeople && !campaign"
+        :warlord-year="warlordYear"
+        :selected-warlord="selectedWarlord"
         @select-place="selectPlace"
         @select-person="selectPerson"
+        @select-warlord="selectWarlord"
       >
         <template v-if="campaign" #underlay>
           <CampaignUnderlay :territory="territory" :ancient-rivers="ancientRivers" />
@@ -146,8 +154,10 @@ const focusPlaceFromModal = (id: string) => {
         v-else
         :place="selectedPlace"
         :person="selectedPerson"
+        :warlord="isWarlordSelection ? { year: warlordYear, faction: selectedWarlord } : undefined"
         @select-place="pickPlace"
         @select-person="pickPerson"
+        @select-warlord="selectWarlord"
       />
     </main>
     <Dialog

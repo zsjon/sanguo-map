@@ -6,9 +6,13 @@ import { PERSON_BY_ID } from '@/data/people'
 import { PLACE_BY_ID } from '@/data/places'
 import { FACTIONS_222, PROVINCES } from '@/data/regions'
 import { useMapLabels } from '@/composables/map/useMapLabels'
+import { useWarlordGeo } from '@/composables/map/useWarlordGeo'
+import { WARLORD_COLOR, WARLORD_SNAPSHOT_BY_YEAR } from '@/data/warlords'
 import { usePanZoom } from '@/composables/map/usePanZoom'
 import { usePeoplePins } from '@/composables/map/usePeoplePins'
 import type { MapMode, PlaceKind } from '@/types/map'
+import type { AllegianceId } from '@/types/person'
+import type { WarlordYear } from '@/types/warlord'
 
 const props = defineProps<{
   mode: MapMode
@@ -16,11 +20,14 @@ const props = defineProps<{
   selectedPersonId: string | null
   visibleKinds: Record<PlaceKind, boolean>
   showPeople: boolean
+  warlordYear?: WarlordYear
+  selectedWarlord?: AllegianceId | null
 }>()
 
 const emit = defineEmits<{
   selectPlace: [id: string]
   selectPerson: [id: string]
+  selectWarlord: [id: AllegianceId]
 }>()
 
 const svgRef = ref<SVGSVGElement | null>(null)
@@ -48,6 +55,39 @@ const { personPins, clusters } = usePeoplePins(
   toRef(props, 'selectedPersonId'),
 )
 
+const warlordGeo = useWarlordGeo(toRef(props, 'mode'))
+const warlordYearGeo = computed(() =>
+  props.mode === 'warlords' && props.warlordYear
+    ? warlordGeo.value?.[props.warlordYear]
+    : undefined,
+)
+const warlordAreas = computed(() =>
+  Object.entries(warlordYearGeo.value?.areas ?? {}).map(([id, d]) => ({
+    id: id as AllegianceId,
+    d,
+    fill: id === 'none' ? 'url(#outland)' : (WARLORD_COLOR[id as AllegianceId] ?? '#888'),
+  })),
+)
+const warlordLabels = computed(() => {
+  const yearGeo = warlordYearGeo.value
+  if (!yearGeo || !props.warlordYear) return []
+  const r = pz.view.k / pz.baseK.value
+  const size = Math.min(30, (14 + r * 5) * fontScale.value)
+  return WARLORD_SNAPSHOT_BY_YEAR[props.warlordYear].rulers.flatMap((ruler) => {
+    const at = ruler.labelAt ? project(ruler.labelAt) : yearGeo.labels[ruler.faction]
+    if (!at) return []
+    return [
+      {
+        id: ruler.faction,
+        text: ruler.name,
+        x: at[0] * pz.view.k + pz.view.tx,
+        y: at[1] * pz.view.k + pz.view.ty,
+        size,
+      },
+    ]
+  })
+})
+
 const worldTransform = computed(() => `translate(${pz.view.tx},${pz.view.ty}) scale(${pz.view.k})`)
 
 const focusPlace = (id: string, minRelZoom?: number) => {
@@ -65,7 +105,7 @@ let pressed: DOMStringMap | undefined
 
 const onPointerDown = (e: PointerEvent) => {
   pressed = (e.target as Element).closest<SVGElement>(
-    '[data-place],[data-person],[data-cluster]',
+    '[data-place],[data-person],[data-cluster],[data-warlord]',
   )?.dataset
   pz.onPointerDown(e)
 }
@@ -76,6 +116,7 @@ const onPointerUp = (e: PointerEvent) => {
     if (pressed.person) emit('selectPerson', pressed.person)
     else if (pressed.cluster) focusPlace(pressed.cluster, 2.4)
     else if (pressed.place) emit('selectPlace', pressed.place)
+    else if (pressed.warlord) emit('selectWarlord', pressed.warlord as AllegianceId)
   }
   pressed = undefined
 }
@@ -119,6 +160,22 @@ defineExpose({ focusPlace, focusPerson, fitBounds: pz.fitBounds, view: pz.view }
         <g v-if="mode === 'han'">
           <path v-for="p in PROVINCES" :key="p.id" :d="GEO.provinces[p.id]" :fill="p.color" />
         </g>
+        <g v-else-if="mode === 'warlords'">
+          <path :d="GEO.han" fill="#cdbd94" />
+          <path
+            v-for="a in warlordAreas"
+            :key="a.id"
+            :d="a.d"
+            :data-warlord="a.id"
+            :fill="a.fill"
+            :fill-opacity="a.id === selectedWarlord ? 0.95 : 0.72"
+            class="cursor-pointer"
+            vector-effect="non-scaling-stroke"
+            stroke="#2b1d14"
+            stroke-width="0.8"
+            stroke-opacity="0.5"
+          />
+        </g>
         <g v-else>
           <path :d="GEO.han" fill="#cdbd94" />
           <path
@@ -159,6 +216,13 @@ defineExpose({ focusPlace, focusPerson, fitBounds: pz.fitBounds, view: pz.view }
           />
         </g>
         <path :d="GEO.han" class="border" stroke="#5a2216" stroke-width="2.2" />
+        <path
+          v-if="selectedWarlord && warlordYearGeo?.areas[selectedWarlord]"
+          :d="warlordYearGeo.areas[selectedWarlord]"
+          class="border"
+          stroke="#fff4d6"
+          stroke-width="2.5"
+        />
       </g>
 
       <g>
@@ -170,6 +234,16 @@ defineExpose({ focusPlace, focusPerson, fitBounds: pz.fitBounds, view: pz.view }
           :y="t.y"
           :font-size="t.size"
           :transform="t.rotate ? `rotate(${t.rotate} ${t.x} ${t.y})` : undefined"
+        >
+          {{ t.text }}
+        </text>
+        <text
+          v-for="t in warlordLabels"
+          :key="`wl-${t.id}`"
+          class="area area--warlord"
+          :x="t.x"
+          :y="t.y"
+          :font-size="t.size"
         >
           {{ t.text }}
         </text>
@@ -352,6 +426,12 @@ text {
   font-weight: 900;
   stroke: rgb(0 0 0 / 0.25);
   stroke-width: 2px;
+}
+.area--warlord {
+  fill: #fffaf0;
+  font-weight: 900;
+  stroke: rgb(20 12 6 / 0.7);
+  stroke-width: 3px;
 }
 .area--people {
   fill: rgb(225 215 190 / 0.55);

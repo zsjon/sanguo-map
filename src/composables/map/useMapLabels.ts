@@ -63,7 +63,7 @@ export function useMapLabels(
             size: Math.min(30, (15 + r * 4) * fontScale.value),
           })
         }
-    } else {
+    } else if (mode.value === 'threeKingdoms') {
       for (const f of FACTIONS_222) {
         const [x, y] = toScreen(project(f.coord))
         out.push({
