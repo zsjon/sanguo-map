@@ -31,39 +31,41 @@ const EVENT_LEGEND: { kind: CampaignEventKind; label: string }[] = [
 </script>
 
 <template>
-  <div class="flex h-full flex-col overflow-auto">
-    <div class="border-b border-surface-700 p-4">
-      <RouterLink
-        :to="campaign.journeyOf ? { name: 'map' } : { name: 'campaigns' }"
-        class="mb-2 inline-block text-xs text-surface-400 hover:text-primary"
-      >
-        {{ campaign.journeyOf ? '◀ 지도로' : '◀ 전투 목록' }}
-      </RouterLink>
-      <div class="text-sm font-bold text-primary">
-        {{ campaign.period }} · {{ campaign.chapters }}
+  <div class="flex h-full flex-col">
+    <div class="min-h-0 flex-1 overflow-auto">
+      <div class="border-b border-surface-700 p-4">
+        <RouterLink
+          :to="campaign.journeyOf ? { name: 'map' } : { name: 'campaigns' }"
+          class="mb-2 inline-block text-xs text-surface-400 hover:text-primary"
+        >
+          {{ campaign.journeyOf ? '◀ 지도로' : '◀ 전투 목록' }}
+        </RouterLink>
+        <div class="text-sm font-bold text-primary">
+          {{ campaign.period }} · {{ campaign.chapters }}
+        </div>
+        <h2 class="font-serif text-2xl font-black">
+          {{ campaign.ko }}
+          <span class="text-base font-medium text-surface-400">{{ campaign.hanja }}</span>
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-surface-300">{{ campaign.summary }}</p>
       </div>
-      <h2 class="font-serif text-2xl font-black">
-        {{ campaign.ko }}
-        <span class="text-base font-medium text-surface-400">{{ campaign.hanja }}</span>
-      </h2>
-      <p class="mt-2 text-sm leading-relaxed text-surface-300">{{ campaign.summary }}</p>
+
+      <ol class="p-2">
+        <li v-for="(s, i) in campaign.steps" :key="i">
+          <button
+            type="button"
+            class="w-full cursor-pointer rounded-lg px-3 py-2 text-left hover:bg-surface-800"
+            :class="i === stepIndex ? 'bg-surface-800 ring-1 ring-primary' : ''"
+            @click="emit('goTo', i)"
+          >
+            <div class="text-xs text-surface-400">{{ i + 1 }}. {{ s.date }}</div>
+            <div class="font-bold" :class="{ 'text-primary': i === stepIndex }">{{ s.title }}</div>
+          </button>
+        </li>
+      </ol>
     </div>
 
-    <ol class="flex-1 p-2">
-      <li v-for="(s, i) in campaign.steps" :key="i">
-        <button
-          type="button"
-          class="w-full cursor-pointer rounded-lg px-3 py-2 text-left hover:bg-surface-800"
-          :class="i === stepIndex ? 'bg-surface-800 ring-1 ring-primary' : ''"
-          @click="emit('goTo', i)"
-        >
-          <div class="text-xs text-surface-400">{{ i + 1 }}. {{ s.date }}</div>
-          <div class="font-bold" :class="{ 'text-primary': i === stepIndex }">{{ s.title }}</div>
-        </button>
-      </li>
-    </ol>
-
-    <div class="border-t border-surface-700 p-4 text-xs text-surface-300">
+    <div class="shrink-0 border-t border-surface-700 p-4 text-xs text-surface-300">
       <div class="mb-2 flex flex-wrap gap-x-3 gap-y-1">
         <span v-for="s in campaign.sides" :key="s.faction" class="flex items-center gap-1">
           <span
