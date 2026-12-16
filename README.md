@@ -1,0 +1,52 @@
+# 삼국지 시대 지도
+
+황건적의 난(184)부터 오의 멸망(280)까지, 삼국지연의를 기준으로 인물의 거점과 이동 경로, 전투를 지도 위에 보여주는 SPA.
+
+## 기술 스택
+
+- Vue 3 (Composition API, `<script setup>`) + TypeScript + Vite
+- Vue Router, Pinia
+- PrimeVue 4 + Tailwind CSS 4 + `tailwindcss-primeui`
+
+> PrimeVue 5부터는 라이선스 키가 없으면 화면에 경고 배너가 뜬다. 무료로 쓰는 4.x로 고정해 두었다.
+
+## 명령어
+
+```bash
+npm install
+npm run dev          # 개발 서버
+npm run lint:fix     # oxlint + ESLint 자동 수정
+npm run type-check   # vue-tsc 타입 체크
+npm run build        # 타입 체크 + 프로덕션 빌드
+npm run geo:build    # 지도 기하 데이터 재생성 (scripts/geo/README.md 참고)
+```
+
+## 폴더 구조
+
+```
+scripts/geo/              # 지도 기하 데이터 생성 스크립트 (Python)
+src/
+├── data/
+│   ├── geo.json          # 생성된 지도 기하 데이터 (직접 수정 금지)
+│   ├── geo.ts            # geo.json 타입 래핑 + 경위도 → 지도 좌표 투영
+│   ├── places.ts         # 지명(도읍·거점·전투지) 데이터
+│   └── regions.ts        # 13주, 222년 세력, 민족·강·산 라벨
+├── types/map.ts          # 지도 도메인 타입
+├── composables/map/      # 확대·이동, 라벨 배치, 화면 상태
+├── components/map/       # 지도 캔버스, 툴바, 검색, 상세 패널
+├── utils/                # 순수 유틸
+├── views/MapView.vue     # 지도 페이지
+└── theme.ts              # PrimeVue 프리셋
+```
+
+## 데이터 기준
+
+- 해안선·강·호수: Natural Earth(퍼블릭 도메인), 오늘날 지형
+- 13주 경계: 후한 말 군국 치소를 시드로 삼아 추정한 근사 경계
+- 지명 좌표: 오늘날 위치 기준 근사치
+
+## 다음 단계
+
+- 연도 타임라인 슬라이더와 연도별 세력권
+- 인물 데이터와 인물별 이동 경로
+- 사건(전투) 데이터와 사건 상세 페이지

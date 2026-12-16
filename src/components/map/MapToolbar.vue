@@ -1,0 +1,45 @@
+<script setup lang="ts">
+import SelectButton from 'primevue/selectbutton'
+import ToggleButton from 'primevue/togglebutton'
+import PlaceSearch from '@/components/map/PlaceSearch.vue'
+import type { MapMode, PlaceKind } from '@/types/map'
+
+const mode = defineModel<MapMode>('mode', { required: true })
+const visibleKinds = defineModel<Record<PlaceKind, boolean>>('visibleKinds', { required: true })
+
+const emit = defineEmits<{
+  pick: [id: string]
+}>()
+
+const MODE_OPTIONS: { label: string; value: MapMode }[] = [
+  { label: '후한 13주', value: 'han' },
+  { label: '삼국 정립', value: 'threeKingdoms' },
+]
+</script>
+
+<template>
+  <header
+    class="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-surface-700 px-4 py-3 lg:px-6"
+  >
+    <h1 class="font-serif text-3xl leading-none font-black">
+      삼국지 시대 지도
+      <small class="mt-1 block font-sans text-sm font-medium text-surface-400">
+        황건적의 난(184)부터 오의 멸망(280)까지 · 삼국지연의 기준
+      </small>
+    </h1>
+    <div class="flex w-full flex-wrap items-center gap-2 md:ml-auto md:w-auto">
+      <SelectButton
+        v-model="mode"
+        :options="MODE_OPTIONS"
+        option-label="label"
+        option-value="value"
+        :allow-empty="false"
+      />
+      <ToggleButton v-model="visibleKinds.city" on-label="도시" off-label="도시" />
+      <ToggleButton v-model="visibleKinds.battle" on-label="전투지·관문" off-label="전투지·관문" />
+      <div class="w-full md:w-56">
+        <PlaceSearch @pick="emit('pick', $event)" />
+      </div>
+    </div>
+  </header>
+</template>
