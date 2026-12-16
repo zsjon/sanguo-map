@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import Dialog from 'primevue/dialog'
 import Drawer from 'primevue/drawer'
+import CampaignCatalog from '@/components/campaign/CampaignCatalog.vue'
 import CampaignArrows from '@/components/campaign/CampaignArrows.vue'
 import CampaignEvents from '@/components/campaign/CampaignEvents.vue'
 import CampaignSidebar from '@/components/campaign/CampaignSidebar.vue'
@@ -12,8 +14,10 @@ import DetailPanel from '@/components/map/DetailPanel.vue'
 import MapCanvas from '@/components/map/MapCanvas.vue'
 import MapToolbar from '@/components/map/MapToolbar.vue'
 import PersonList from '@/components/person/PersonList.vue'
+import PersonPanel from '@/components/person/PersonPanel.vue'
 import { useCampaignMode } from '@/composables/campaign/useCampaignMode'
 import { useMapState } from '@/composables/map/useMapState'
+import { PERSON_BY_ID } from '@/data/people'
 
 const {
   mode,
@@ -27,7 +31,7 @@ const {
   selectPerson,
 } = useMapState()
 
-const router = useRouter()
+const route = useRoute()
 const canvas = ref<InstanceType<typeof MapCanvas> | null>(null)
 const peopleDrawer = ref(false)
 
@@ -48,6 +52,7 @@ const {
   next,
   prev,
   togglePlay,
+  pause,
 } = useCampaignMode(canvas)
 
 const pickPlace = (id: string) => {
@@ -61,9 +66,18 @@ const pickPerson = (id: string) => {
   peopleDrawer.value = false
 }
 
-const openPersonFromCampaign = async (id: string) => {
-  await router.push({ name: 'map' })
-  pickPerson(id)
+// 전역 재생 중에는 재생을 멈추고 인물 정보를 모달로 띄운다
+const modalPersonId = ref<string | null>(null)
+const modalPerson = computed(() =>
+  modalPersonId.value ? PERSON_BY_ID.get(modalPersonId.value) : undefined,
+)
+const openPersonModal = (id: string) => {
+  pause()
+  modalPersonId.value = id
+}
+const focusPlaceFromModal = (id: string) => {
+  modalPersonId.value = null
+  canvas.value?.focusPlace(id)
 }
 </script>
 
@@ -125,8 +139,9 @@ const openPersonFromCampaign = async (id: string) => {
         :campaign="campaign"
         :step="step"
         :step-index="stepIndex"
-        @select-person="openPersonFromCampaign"
+        @select-person="openPersonModal"
       />
+      <CampaignCatalog v-else-if="route.name === 'campaigns'" />
       <DetailPanel
         v-else
         :place="selectedPlace"
@@ -135,6 +150,16 @@ const openPersonFromCampaign = async (id: string) => {
         @select-person="pickPerson"
       />
     </main>
+    <Dialog
+      :visible="!!modalPerson"
+      modal
+      dismissable-mask
+      header="인물 정보"
+      class="w-[28rem] max-w-[92vw]"
+      @update:visible="modalPersonId = null"
+    >
+      <PersonPanel v-if="modalPerson" :person="modalPerson" @select-place="focusPlaceFromModal" />
+    </Dialog>
     <Drawer v-model:visible="peopleDrawer" header="인물 목록" class="!w-80 max-w-[90vw]">
       <PersonList :selected-id="selectedPersonId" @select="pickPerson" />
     </Drawer>

@@ -66,6 +66,11 @@ export function useCampaignPlayer(campaign: Ref<Campaign | undefined>, initialSt
   const next = () => goTo(stepIndex.value + 1)
   const prev = () => goTo(stepIndex.value - 1)
 
+  const pause = () => {
+    playing.value = false
+    clearTimeout(holdTimer)
+  }
+
   const togglePlay = () => {
     playing.value = !playing.value
     if (!playing.value) {
@@ -79,7 +84,11 @@ export function useCampaignPlayer(campaign: Ref<Campaign | undefined>, initialSt
   watch(speed, () => {
     if (progress.value < 1) animate()
   })
-  watch(campaign, () => goTo(0))
+  watch(campaign, () => {
+    playing.value = false
+    if (campaign.value) goTo(0)
+    else stop()
+  })
 
   const onKey = (e: KeyboardEvent) => {
     if ((e.target as HTMLElement).closest('input, textarea, [contenteditable]')) return
@@ -113,5 +122,6 @@ export function useCampaignPlayer(campaign: Ref<Campaign | undefined>, initialSt
     next,
     prev,
     togglePlay,
+    pause,
   }
 }
