@@ -5,27 +5,25 @@ interface Options {
   width: number
   height: number
   center: Point
-  minZoom?: number
   maxZoom?: number
 }
 
 export function usePanZoom(el: Ref<SVGSVGElement | null>, opts: Options) {
   const view = reactive({ k: 1, tx: 0, ty: 0 })
   const fitK = ref(1)
+  // 지도 전체가 들어가는 배율. 라벨 노출 단계는 화면 비율과 무관하게 이 값을 기준으로 잡는다
+  const baseK = ref(1)
+  const width = ref(0)
   const isDragging = ref(false)
   let size = { width: 0, height: 0 }
   // 사용자가 조작하기 전까지는 크기가 바뀔 때마다 전체 보기로 다시 맞춘다
   let touched = false
 
+  // 지도가 항상 화면을 꽉 채우도록, 가장자리가 화면 안으로 들어오지 못하게 막는다
   const clamp = () => {
-    view.k = Math.min(
-      Math.max(view.k, fitK.value * (opts.minZoom ?? 0.8)),
-      fitK.value * (opts.maxZoom ?? 14),
-    )
-    const mx = size.width * 0.6
-    const my = size.height * 0.6
-    view.tx = Math.min(mx, Math.max(size.width - opts.width * view.k - mx, view.tx))
-    view.ty = Math.min(my, Math.max(size.height - opts.height * view.k - my, view.ty))
+    view.k = Math.min(Math.max(view.k, fitK.value), fitK.value * (opts.maxZoom ?? 14))
+    view.tx = Math.min(0, Math.max(size.width - opts.width * view.k, view.tx))
+    view.ty = Math.min(0, Math.max(size.height - opts.height * view.k, view.ty))
   }
 
   const centerOn = ([x, y]: Point, k = view.k) => {
@@ -35,7 +33,7 @@ export function usePanZoom(el: Ref<SVGSVGElement | null>, opts: Options) {
     clamp()
   }
 
-  const fit = () => centerOn(opts.center, fitK.value * 1.08)
+  const fit = () => centerOn(opts.center, fitK.value)
 
   const zoomAt = (factor: number, cx = size.width / 2, cy = size.height / 2) => {
     touched = true
@@ -50,7 +48,7 @@ export function usePanZoom(el: Ref<SVGSVGElement | null>, opts: Options) {
 
   const flyTo = (p: Point, minRelZoom = 3) => {
     touched = true
-    centerOn(p, Math.max(view.k, fitK.value * minRelZoom))
+    centerOn(p, Math.max(view.k, baseK.value * minRelZoom))
   }
 
   const local = (e: { clientX: number; clientY: number }): Point => {
@@ -117,11 +115,14 @@ export function usePanZoom(el: Ref<SVGSVGElement | null>, opts: Options) {
   onMounted(() => {
     observer = new ResizeObserver(([entry]) => {
       if (!entry) return
-      const { width, height } = entry.contentRect
-      view.tx += (width - size.width) / 2
-      view.ty += (height - size.height) / 2
-      size = { width, height }
-      fitK.value = Math.min(width / opts.width, height / opts.height)
+      const { width: w, height: h } = entry.contentRect
+      view.tx += (w - size.width) / 2
+      view.ty += (h - size.height) / 2
+      size = { width: w, height: h }
+      width.value = w
+      baseK.value = Math.min(w / opts.width, h / opts.height)
+      // 화면을 빈틈없이 덮는 최소 배율
+      fitK.value = Math.max(w / opts.width, h / opts.height)
       if (!touched) fit()
       else clamp()
     })
@@ -137,6 +138,8 @@ export function usePanZoom(el: Ref<SVGSVGElement | null>, opts: Options) {
   return {
     view,
     fitK,
+    baseK,
+    width,
     isDragging,
     fit,
     zoomAt,

@@ -30,14 +30,11 @@ const pz = usePanZoom(svgRef, {
   center: project([112, 31]),
 })
 
-const fontScale = computed(() => {
-  const w = pz.fitK.value * GEO.width
-  return Math.min(1, Math.max(0.65, w / 900))
-})
+const fontScale = computed(() => Math.min(1, Math.max(0.65, pz.width.value / 900)))
 
 const { areaLabels, pins } = useMapLabels(
   pz.view,
-  pz.fitK,
+  pz.baseK,
   toRef(props, 'mode'),
   toRef(props, 'selectedPlaceId'),
   toRef(props, 'visibleKinds'),
@@ -46,7 +43,7 @@ const { areaLabels, pins } = useMapLabels(
 
 const { personPins, clusters } = usePeoplePins(
   pz.view,
-  pz.fitK,
+  pz.baseK,
   toRef(props, 'showPeople'),
   toRef(props, 'selectedPersonId'),
 )
