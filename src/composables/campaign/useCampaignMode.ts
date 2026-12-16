@@ -21,8 +21,8 @@ export function useCampaignMode(canvas: Ref<CanvasHandle | null>) {
   const campaign = computed(() =>
     route.name === 'campaign' ? CAMPAIGN_BY_ID.get(String(route.params.id)) : undefined,
   )
-  const initialStep = Math.max(0, Number(route.query.step ?? 1) - 1) || 0
-  const player = useCampaignPlayer(campaign, initialStep)
+  const startStep = () => Math.max(0, Number(route.query.step ?? 1) - 1) || 0
+  const player = useCampaignPlayer(campaign, startStep)
 
   const view = computed<ViewState>(() => canvas.value?.view ?? { k: 1, tx: 0, ty: 0 })
   const overlay = useCampaignOverlay(view, campaign, player.stepIndex, player.progress)

@@ -9,8 +9,11 @@ const HOLD_MS = 4200
 export const stepOrders = (step: Campaign['steps'][number]) =>
   Math.max(0, ...step.moves.map((m) => m.order ?? 0), ...step.events.map((e) => e.order ?? 0)) + 1
 
-export function useCampaignPlayer(campaign: Ref<Campaign | undefined>, initialStep = 0) {
-  const stepIndex = ref(initialStep)
+export function useCampaignPlayer(
+  campaign: Ref<Campaign | undefined>,
+  startStep: () => number = () => 0,
+) {
+  const stepIndex = ref(startStep())
   /** 현재 단계 그리기 진행도 0~1 */
   const progress = ref(0)
   const playing = ref(false)
@@ -86,7 +89,7 @@ export function useCampaignPlayer(campaign: Ref<Campaign | undefined>, initialSt
   })
   watch(campaign, () => {
     playing.value = false
-    if (campaign.value) goTo(0)
+    if (campaign.value) goTo(startStep())
     else stop()
   })
 
