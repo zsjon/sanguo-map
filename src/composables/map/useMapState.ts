@@ -11,7 +11,7 @@ export function useMapState() {
   const mode = ref<MapMode>('han')
   const selection = ref<Selection | null>({ kind: 'place', id: 'luoyang' })
   const visibleKinds = ref<Record<PlaceKind, boolean>>({ capital: true, city: true, battle: true })
-  const showPeople = ref(true)
+  const showPeople = ref(false)
   const warlordYear = ref<WarlordYear>(199)
   const timelineYear = ref(184)
 
